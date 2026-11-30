@@ -1,15 +1,21 @@
 
-import { Roboto, Geist } from "next/font/google";
+import { Geist, Geist_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 
 const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-geist-sans",
 });
 
-const roboto = Roboto({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400", "700"],
+  variable: "--font-geist-mono",
+});
+
+const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ibm-plex-arabic",
 });
 
 export default function RootLayout({
@@ -18,8 +24,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={geist.variable}>
-      <body className={roboto.className}>{children}</body>
+    <html
+      lang="ar"
+      dir="rtl"
+      className={`${geist.variable} ${geistMono.variable} ${ibmPlexSansArabic.variable}`}
+    >
+      <body>{children}</body>
     </html>
   );
 }
