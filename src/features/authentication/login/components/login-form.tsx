@@ -16,8 +16,16 @@ import {
   type LoginFormValues,
 } from "../schemas/login.schema";
 
+import { loginService } from "../services/login.service";
+
+type LoginFeedback = {
+  success: boolean;
+  message: string;
+};
+
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
+  const [feedback, setFeedback] = useState<LoginFeedback | null>(null);
 
   const {
     register,
@@ -32,11 +40,22 @@ export function LoginForm() {
   });
 
   const onSubmit = async (values: LoginFormValues) => {
-    console.log("Login form values:", values);
+    setFeedback(null);
+
+    const result = await loginService(values);
+
+    setFeedback({
+      success: result.success,
+      message: result.message,
+    });
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="space-y-5"
+      noValidate
+    >
       {/* Email or phone */}
       <div className="space-y-2">
         <Label htmlFor="identifier">
@@ -56,7 +75,9 @@ export function LoginForm() {
             autoComplete="username"
             aria-invalid={!!errors.identifier}
             className="h-12 pr-10 text-right"
-            {...register("identifier")}
+            {...register("identifier", {
+              onChange: () => setFeedback(null),
+            })}
           />
         </div>
 
@@ -84,7 +105,9 @@ export function LoginForm() {
             autoComplete="current-password"
             aria-invalid={!!errors.password}
             className="h-12 px-10 text-right"
-            {...register("password")}
+            {...register("password", {
+              onChange: () => setFeedback(null),
+            })}
           />
 
           <button
@@ -110,31 +133,44 @@ export function LoginForm() {
       <div className="flex -mt-2">
         <Link
           href="/forgot-password"
-          className="text-xs text-[#1E66F2] font-medium hover:underline "
+          className="text-xs font-medium text-[#1E66F2] hover:underline"
         >
           نسيت كلمة المرور؟
         </Link>
       </div>
 
-<div className="flex gap-3">
-  {/* Submit */}
-  <Button
-    type="submit"
-    disabled={isSubmitting}
-  className="h-12 flex-1 bg-[#EEA820] text-base text-white hover:bg-[#EEA820]/90"
-  >
-    {isSubmitting ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
-  </Button>
+      {/* Login feedback */}
+      {feedback && (
+        <div
+          role={feedback.success ? "status" : "alert"}
+          className={`rounded-lg px-4 py-3 text-sm ${
+            feedback.success
+              ? "bg-green-50 text-green-700"
+              : "bg-red-50 text-red-700"
+          }`}
+        >
+          {feedback.message}
+        </div>
+      )}
 
-  {/* Nafath */}
-  <Button
-    type="button"
-    variant="outline"
-  className="h-12 flex-1 border-[#EEA820] bg-transparent text-base text-[#EEA820] hover:bg-orange-50 hover:text-[#EEA820]"
-  >
-    الدخول عبر نفاذ
-  </Button>
-</div>
+      {/* Action buttons */}
+      <div className="flex gap-3">
+        <Button
+          type="submit"
+          disabled={isSubmitting}
+          className="h-12 flex-1 bg-[#EEA820] text-base text-white hover:bg-[#EEA820]/90"
+        >
+          {isSubmitting ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          className="h-12 flex-1 border-[#EEA820] bg-transparent text-base text-[#EEA820] hover:bg-orange-50 hover:text-[#EEA820]"
+        >
+          الدخول عبر نفاذ
+        </Button>
+      </div>
     </form>
   );
 }
