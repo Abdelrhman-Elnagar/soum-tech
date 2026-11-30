@@ -11,7 +11,7 @@ export function AuthHeader() {
         width={220}
         height={90}
         priority
-        className="h-auto w-44 sm:w-52"
+        className="h-auto w-36 sm:w-44"
       />
     </header>
   );

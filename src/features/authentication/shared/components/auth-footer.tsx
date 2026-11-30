@@ -5,7 +5,7 @@ import regaLogo from "@/assets/logos/rega-logo.png";
 
 export function AuthFooter() {
   return (
-    <footer className="relative z-10 flex items-center justify-center gap-8 px-4 pb-6 pt-4 sm:gap-12 sm:pb-8">
+    <footer className="relative z-10 flex items-center justify-center gap-8 px-4 pb-9 pt-1 sm:gap-12 sm:pb-8">
       <Image
         src={infathLogo}
         alt="Nafath"
