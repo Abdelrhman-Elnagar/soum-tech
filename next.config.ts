@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "pintirest.com",
+        hostname: "pinterest.com",
       },
     ],
   },
