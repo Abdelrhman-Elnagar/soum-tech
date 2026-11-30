@@ -53,7 +53,7 @@ export function LoginForm() {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="space-y-5"
+      className="space-y-6"
       noValidate
     >
       {/* Email or phone */}
