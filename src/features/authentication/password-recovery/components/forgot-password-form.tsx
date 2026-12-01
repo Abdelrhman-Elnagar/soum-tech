@@ -1,10 +1,11 @@
 
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Mail, Phone } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,8 +16,11 @@ import {
   type ForgotPasswordFormValues,
 } from "../schemas/forgot-password.schema";
 
+import { requestPasswordReset } from "../services/password-recovery.service";
+
 export function ForgotPasswordForm() {
   const router = useRouter();
+  const [feedback, setFeedback] = useState<string | null>(null);
 
   const {
     register,
@@ -30,8 +34,29 @@ export function ForgotPasswordForm() {
   });
 
   const onSubmit = async (values: ForgotPasswordFormValues) => {
-    // Password recovery service will be connected here.
-    console.log(values);
+    setFeedback(null);
+
+    try {
+      const result = await requestPasswordReset(values);
+
+      if (!result.success) {
+        setFeedback(result.message);
+        return;
+      }
+
+      // Store temporary recovery information for the next screen.
+      sessionStorage.setItem(
+        "password-recovery",
+        JSON.stringify({
+          deliveryMethod: result.deliveryMethod,
+          maskedDestination: result.maskedDestination,
+        }),
+      );
+
+      router.push("/verify-otp");
+    } catch {
+      setFeedback("حدث خطأ أثناء طلب استعادة كلمة المرور، حاول مرة أخرى");
+    }
   };
 
   return (
@@ -40,7 +65,7 @@ export function ForgotPasswordForm() {
         <Label htmlFor="identifier">البريد الإلكتروني أو رقم الجوال</Label>
 
         <div className="relative">
-            <Mail
+          <Mail
             className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
             size={18}
           />
@@ -54,7 +79,6 @@ export function ForgotPasswordForm() {
             className="h-12 pr-10 text-right"
             aria-invalid={!!errors.identifier}
           />
-
         </div>
 
         {errors.identifier && (
@@ -64,13 +88,19 @@ export function ForgotPasswordForm() {
         )}
       </div>
 
+      {feedback && (
+        <p role="alert" className="text-sm text-red-500">
+          {feedback}
+        </p>
+      )}
+
       <div className="flex gap-3">
         <Button
           type="submit"
           disabled={isSubmitting}
           className="h-12 flex-1 bg-[#EEA820] text-base text-white hover:bg-[#EEA820]/90"
         >
-          استمرار
+          {isSubmitting ? "جاري الإرسال..." : "استمرار"}
         </Button>
 
         <Button
