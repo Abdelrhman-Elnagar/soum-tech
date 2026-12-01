@@ -1,5 +1,6 @@
 
 import type { ForgotPasswordFormValues } from "../schemas/forgot-password.schema";
+import type { ResetPasswordFormValues } from "../schemas/reset-password.schema";
 
 type PasswordRecoveryResult = {
   success: boolean;
@@ -137,3 +138,37 @@ export function getPasswordResetOtpExpiry(): number | null {
 
   return otpRecord.expiresAt;
 }
+
+
+type ResetPasswordResult = {
+  success: boolean;
+  message: string;
+};
+
+export async function resetPassword(
+  values: ResetPasswordFormValues,
+): Promise<ResetPasswordResult> {
+  const isOtpVerified =
+    sessionStorage.getItem("password-recovery-verified") === "true";
+
+  if (!isOtpVerified) {
+    return {
+      success: false,
+      message: "يرجى التحقق من رمز OTP أولاً",
+    };
+  }
+
+  // Mock password update for local development only.
+  sessionStorage.setItem("mock-reset-password", values.password);
+
+  // Clear temporary recovery data after successful reset.
+  sessionStorage.removeItem("password-recovery");
+  sessionStorage.removeItem("password-recovery-otp");
+  sessionStorage.removeItem("password-recovery-verified");
+
+  return {
+    success: true,
+    message: "تم تغيير كلمة المرور بنجاح",
+  };
+}
+
