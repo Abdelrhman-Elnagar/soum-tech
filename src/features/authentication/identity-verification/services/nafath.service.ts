@@ -77,3 +77,30 @@ export function cancelNafathRequest(): void {
     }),
   );
 }
+
+
+export function simulateNafathDecision(
+  status: "approved" | "rejected",
+): boolean {
+  const currentRequest = getNafathRequest();
+
+  if (!currentRequest || currentRequest.status !== "pending") {
+    return false;
+  }
+
+  const storedRequest = sessionStorage.getItem(NAFATH_REQUEST_KEY);
+
+  if (!storedRequest) return false;
+
+  const requestData = JSON.parse(storedRequest);
+
+  sessionStorage.setItem(
+    NAFATH_REQUEST_KEY,
+    JSON.stringify({
+      ...requestData,
+      status,
+    }),
+  );
+
+  return true;
+}
