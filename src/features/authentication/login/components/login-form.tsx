@@ -162,14 +162,14 @@ export function LoginForm() {
         >
           {isSubmitting ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
         </Button>
-
-        <Button
-          type="button"
-          variant="outline"
-          className="h-12 flex-1 border-[#EEA820] bg-transparent text-base text-[#EEA820] hover:bg-orange-50 hover:text-[#EEA820]"
-        >
-          الدخول عبر نفاذ
-        </Button>
+        
+      <Button
+  asChild
+  variant="outline"
+  className="h-12 flex-1 border-[#EEA820] bg-transparent text-base text-[#EEA820] hover:bg-orange-50 hover:text-[#EEA820]"
+>
+  <Link href="/register/nafath">الدخول عبر نفاذ</Link>
+</Button>
       </div>
     </form>
   );
