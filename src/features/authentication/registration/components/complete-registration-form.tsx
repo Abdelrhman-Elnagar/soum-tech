@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CalendarDays,
@@ -11,7 +11,6 @@ import {
   LockKeyhole,
   Mail,
   Phone,
-  UserRound,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -26,17 +25,20 @@ import {
 } from "../schemas/complete-registration.schema";
 
 import { saveRegistrationDraft } from "../services/registration.service";
+import { getNafathIdentityProfile } from "@/features/authentication/identity-verification/services/nafath.service";
 
 export function CompleteRegistrationForm() {
   const router = useRouter();
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isProfileLoaded, setIsProfileLoaded] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<CompleteRegistrationFormValues>({
     resolver: zodResolver(completeRegistrationSchema),
@@ -54,6 +56,31 @@ export function CompleteRegistrationForm() {
     },
   });
 
+  // Load verified identity data from Nafath.
+  useEffect(() => {
+    const profile = getNafathIdentityProfile();
+
+    if (!profile) {
+      router.replace("/register/nafath");
+      return;
+    }
+
+    reset({
+      firstName: profile.firstName,
+      secondName: profile.secondName,
+      grandfatherName: profile.grandfatherName,
+      familyName: profile.familyName,
+      identityNumber: profile.identityNumber,
+      dateOfBirth: profile.dateOfBirth,
+      phone: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    });
+
+    setIsProfileLoaded(true);
+  }, [reset, router]);
+
   const onSubmit = async (values: CompleteRegistrationFormValues) => {
     setFeedback(null);
 
@@ -70,6 +97,9 @@ export function CompleteRegistrationForm() {
       setFeedback("حدث خطأ أثناء حفظ بيانات التسجيل، حاول مرة أخرى");
     }
   };
+
+  // Wait until the verified identity profile is loaded.
+  if (!isProfileLoaded) return null;
 
   return (
     <form
@@ -89,8 +119,8 @@ export function CompleteRegistrationForm() {
             <Label htmlFor="firstName">الاسم الأول</Label>
             <Input
               id="firstName"
-              placeholder="أدخل الاسم الأول"
-              className="h-12 text-right"
+              readOnly
+              className="h-12 bg-slate-50 text-right text-slate-600"
               aria-invalid={!!errors.firstName}
               {...register("firstName")}
             />
@@ -106,8 +136,8 @@ export function CompleteRegistrationForm() {
             <Label htmlFor="secondName">الاسم الثاني</Label>
             <Input
               id="secondName"
-              placeholder="أدخل الاسم الثاني"
-              className="h-12 text-right"
+              readOnly
+              className="h-12 bg-slate-50 text-right text-slate-600"
               aria-invalid={!!errors.secondName}
               {...register("secondName")}
             />
@@ -123,8 +153,8 @@ export function CompleteRegistrationForm() {
             <Label htmlFor="grandfatherName">اسم الجد</Label>
             <Input
               id="grandfatherName"
-              placeholder="أدخل اسم الجد"
-              className="h-12 text-right"
+              readOnly
+              className="h-12 bg-slate-50 text-right text-slate-600"
               aria-invalid={!!errors.grandfatherName}
               {...register("grandfatherName")}
             />
@@ -140,8 +170,8 @@ export function CompleteRegistrationForm() {
             <Label htmlFor="familyName">اسم العائلة</Label>
             <Input
               id="familyName"
-              placeholder="أدخل اسم العائلة"
-              className="h-12 text-right"
+              readOnly
+              className="h-12 bg-slate-50 text-right text-slate-600"
               aria-invalid={!!errors.familyName}
               {...register("familyName")}
             />
@@ -165,8 +195,8 @@ export function CompleteRegistrationForm() {
                 id="identityNumber"
                 inputMode="numeric"
                 maxLength={10}
-                placeholder="أدخل رقم الهوية"
-                className="h-12 pr-10 text-right"
+                readOnly
+                className="h-12 bg-slate-50 pr-10 text-right text-slate-600"
                 aria-invalid={!!errors.identityNumber}
                 {...register("identityNumber")}
               />
@@ -191,7 +221,8 @@ export function CompleteRegistrationForm() {
               <Input
                 id="dateOfBirth"
                 type="date"
-                className="h-12 pr-10 text-right"
+                readOnly
+                className="h-12 bg-slate-50 pr-10 text-right text-slate-600"
                 aria-invalid={!!errors.dateOfBirth}
                 {...register("dateOfBirth")}
               />
@@ -289,7 +320,9 @@ export function CompleteRegistrationForm() {
               <button
                 type="button"
                 onClick={() => setShowPassword((current) => !current)}
-                aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                aria-label={
+                  showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
+                }
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}

@@ -13,8 +13,8 @@ import {
 } from "../services/nafath.service";
 
 const NAFATH_START_PATH = "/register/nafath";
-const AFTER_APPROVAL_PATH = "/dashboard"; // غيّره للصفحة المناسبة
-const REDIRECT_DELAY_MS = 1500;
+const AFTER_APPROVAL_PATH = "/register/complete"; // غيّره للصفحة المناسبة
+const REDIRECT_DELAY_MS = 500;
 
 const getRemainingSeconds = (expiresAt: number) =>
   Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
