@@ -5,15 +5,19 @@ type AuthCardProps = {
   title: string;
   description?: string;
   children: ReactNode;
+  className?: string;
 };
 
 export function AuthCard({
   title,
   description,
   children,
+  className = "",
 }: AuthCardProps) {
   return (
-    <section className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
+    <section
+      className={`w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl sm:p-8 ${className}`}
+    >
       <div className="mb-8 text-center">
         <h1 className="text-3xl font-bold text-[#000000]">
           {title}
