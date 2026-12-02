@@ -6,7 +6,7 @@ export default function VerifyEmailPage() {
   return (
     <AuthCard
       title="تأكيد البريد الإلكتروني"
-      description="يرجى إدخال رمز التحقق المرسل إلى بريدك الإلكتروني"
+    //   description="يرجى إدخال رمز التحقق المرسل إلى بريدك الإلكتروني"
     >
       <OtpForm type="email" />
     </AuthCard>

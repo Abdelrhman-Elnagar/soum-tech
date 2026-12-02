@@ -6,7 +6,7 @@ export default function VerifyPhonePage() {
   return (
     <AuthCard
       title="تأكيد رقم الجوال"
-      description="يرجى إدخال رمز التحقق المرسل إلى رقم جوالك"
+    //   description="يرجى إدخال رمز التحقق المرسل إلى رقم جوالك"
     >
       <OtpForm type="phone" />
     </AuthCard>
