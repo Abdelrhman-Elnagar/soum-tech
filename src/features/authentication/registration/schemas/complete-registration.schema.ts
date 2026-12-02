@@ -31,20 +31,42 @@ export const completeRegistrationSchema = z
         "رقم الهوية أو الإقامة يجب أن يتكون من 10 أرقام ويبدأ بـ 1 أو 2",
       ),
 
-    dateOfBirth: z
-      .string()
-      .min(1, "يرجى إدخال تاريخ الميلاد")
-      .refine(
-        (value) => {
-          const date = new Date(`${value}T00:00:00`);
-          return (
-            !Number.isNaN(date.getTime()) &&
-            date.toISOString().slice(0, 10) === value &&
-            date <= new Date()
-          );
-        },
-        "يرجى إدخال تاريخ ميلاد صحيح",
-      ),
+
+dateOfBirth: z
+  .string()
+  .min(1, "يرجى إدخال تاريخ الميلاد")
+  .refine(
+    (value) => {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+      if (!match) return false;
+
+      const year = Number(match[1]);
+      const month = Number(match[2]);
+      const day = Number(match[3]);
+
+      const date = new Date(Date.UTC(year, month - 1, day));
+
+      const isValidDate =
+        date.getUTCFullYear() === year &&
+        date.getUTCMonth() === month - 1 &&
+        date.getUTCDate() === day;
+
+      if (!isValidDate) return false;
+
+      const today = new Date();
+
+      const todayDate = Date.UTC(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate(),
+      );
+
+      return date.getTime() <= todayDate;
+    },
+    "يرجى إدخال تاريخ ميلاد صحيح",
+  ),
+
 
     phone: z
       .string()

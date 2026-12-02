@@ -32,7 +32,7 @@ const MOCK_IDENTITY_PROFILE = {
   firstName: "محمد",
   secondName: "أحمد",
   grandfatherName: "علي",
-  familyName: "التجريبي",
+  familyName: "الزهراني",
   dateOfBirth: "1995-01-15",
 };
 
