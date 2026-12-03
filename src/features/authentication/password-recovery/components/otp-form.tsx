@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/shadcn-ui/button";
 import { OtpForm as SharedOtpForm } from "@/features/authentication/shared/components/otp-form";
 
 import { getPasswordResetOtpExpiry, resendPasswordResetOtp, verifyPasswordResetOtp } from "../services/password-recovery.service";

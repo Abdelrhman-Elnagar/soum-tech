@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@/shared/components/shadcn-ui/button";
+import { Input } from "@/shared/components/shadcn-ui/input";
 
 export type OtpActionResult = { success: boolean; message?: string; resendAvailableAt?: number };
 
