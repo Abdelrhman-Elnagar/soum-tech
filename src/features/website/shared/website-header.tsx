@@ -14,7 +14,7 @@ const navigationLinks = [
 export function WebsiteHeader() {
   return (
     <header className="relative z-40 w-full bg-[#171D5B] text-white">
-      <div className="mx-auto flex min-h-[76px] max-w-[1440px] items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:min-h-[88px] lg:px-10">
+      <div className="mx-auto flex min-h-[78px] max-w-[1440px] items-center justify-between gap-6 px-4 py-5 sm:px-6 lg:min-h-[90px] lg:px-10">
         {/* Logo */}
         <Link
           href="/"
