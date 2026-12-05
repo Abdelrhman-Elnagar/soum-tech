@@ -1,8 +1,10 @@
-
 import Image from "next/image";
 import Link from "next/link";
+import { CircleUser } from "lucide-react";
+
 import soumtechLogo from "@/assets/logos/soumtech-logo.svg";
 
+import { WebsiteHelpMenu } from "./website-help-menu";
 import { WebsiteMobileMenu } from "./website-mobile-menu";
 
 const navigationLinks = [
@@ -14,7 +16,7 @@ const navigationLinks = [
 export function WebsiteHeader() {
   return (
     <header className="relative z-40 w-full bg-[#171D5B] text-white">
-      <div className="mx-auto flex min-h-[78px] max-w-[1440px] items-center justify-between gap-6 px-4 py-5 sm:px-6 lg:min-h-[90px] lg:px-10">
+      <div className="mx-auto flex min-h-[76px] max-w-[1440px] items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:min-h-[88px] lg:px-10">
         {/* Logo */}
         <Link
           href="/"
@@ -24,8 +26,6 @@ export function WebsiteHeader() {
           <Image
             src={soumtechLogo}
             alt="SoumTech"
-            // width={130}
-            // height={28}
             className="h-auto w-[42px] object-contain sm:w-[60px] lg:w-[80px]"
             priority
           />
@@ -47,13 +47,20 @@ export function WebsiteHeader() {
           ))}
         </nav>
 
-        {/* Desktop Login */}
-        <Link
-          href="/login"
-          className="hidden shrink-0 items-center justify-center rounded-lg bg-[#EEA820] px-6 py-3 text-sm font-semibold text-[#142344] transition-colors hover:bg-[#f5b83f] lg:inline-flex"
-        >
-          تسجيل الدخول
-        </Link>
+        {/* Desktop Actions */}
+        <div className="hidden shrink-0 items-center gap-4 lg:flex">
+          <WebsiteHelpMenu />
+
+          <Link
+            href="/login"
+            // className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#EEA820] px-5 py-3 text-sm font-semibold text-white/90 transition-colors hover:bg-[#f5b83f]"
+            className="inline-flex items-center justify-center gap-2 text-sm font-medium text-white/90 transition-colors hover:text-[#EEA820]"
+            
+          >
+            <CircleUser size={22} />
+            تسجيل الدخول
+          </Link>
+        </div>
 
         {/* Mobile Navigation */}
         <WebsiteMobileMenu />
