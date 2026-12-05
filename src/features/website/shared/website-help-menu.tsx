@@ -62,7 +62,7 @@ export function WebsiteHelpMenu() {
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-4  px-4 py-2.5 text-sm font-medium text-[#101D3A] transition-colors hover:bg-[#F6F7FA] hover:text-[#EEA820]"
               >
-                <Icon size={18} className="shrink-0" />
+                <Icon size={22} className="shrink-0" />
                 {label}
               </Link>
             </li>

@@ -6,12 +6,7 @@ import soumtechLogo from "@/assets/logos/soumtech-logo.svg";
 
 import { WebsiteHelpMenu } from "./website-help-menu";
 import { WebsiteMobileMenu } from "./website-mobile-menu";
-
-const navigationLinks = [
-  { label: "الرئيسية", href: "/" },
-  { label: "المزادات", href: "/auctions" },
-  { label: "تواصل معنا", href: "/contact" },
-];
+import { WebsiteNavLinks } from "./website-nav-links";
 
 export function WebsiteHeader() {
   return (
@@ -21,7 +16,7 @@ export function WebsiteHeader() {
         <Link
           href="/"
           aria-label="SoumTech - الصفحة الرئيسية"
-          className="relative flex shrink-0 items-center"
+          className="relative flex shrink-0 items-center lg:flex-1"
         >
           <Image
             src={soumtechLogo}
@@ -32,23 +27,10 @@ export function WebsiteHeader() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav
-          aria-label="القائمة الرئيسية"
-          className="hidden items-center gap-8 lg:flex"
-        >
-          {navigationLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-sm font-medium text-white/90 transition-colors hover:text-[#EEA820]"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        <WebsiteNavLinks />
 
         {/* Desktop Actions */}
-        <div className="hidden shrink-0 items-center gap-4 lg:flex">
+        <div className="hidden shrink-0 items-center justify-end gap-6 lg:flex lg:flex-1">
           <WebsiteHelpMenu />
 
           <Link
