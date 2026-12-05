@@ -34,6 +34,11 @@ function FooterHeading({ children }: { children: React.ReactNode }) {
   );
 }
 
+async function CurrentYear() {
+  "use cache";
+  return new Date().getFullYear();
+}
+
 export function WebsiteFooter() {
   return (
     <footer className="relative z-10 bg-white text-[#757575] shadow-[0_-10px_30px_rgba(16,29,58,0.12)]">
@@ -130,9 +135,9 @@ export function WebsiteFooter() {
 
         {/* Copyright */}
         <div className="mt-10 border-t border-[#101D3A]/10 pt-6">
-          <p className="text-sm text-[#757575]">
-            © جميع الحقوق محفوظة - لـ سومتك {new Date().getFullYear()}
-          </p>
+            <p className="text-sm text-[#757575]">
+              © جميع الحقوق محفوظة - لـ سومتك <CurrentYear />
+            </p>
         </div>
       </div>
     </footer>
