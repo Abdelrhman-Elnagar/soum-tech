@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 12 12">
+  <defs>
+    <style>
+      .cls-1{fill:#eea820}
+      .cls-2{fill:#ffffff}
+    </style>
+  </defs>
+  <title>soumtech-logo-invert.svg</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g>
+      <rect x="7.667" y="-0.004" width="4.333" height="4.333" class="cls-1"/>
+      <path d="M0 2.559 C1.522 1.695 3.405 1.195 5.559 1.135 L5.559 5.07 L5.114 5.07 C2.733 5.07 0.835 6.048 0 7.781 Z M6.894 12.004 L6.894 6.428 L10.876 6.428 L10.876 12.004 Z" class="cls-2"/>
+    </g>
+  </g>
+</svg>

@@ -2,14 +2,17 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import { useForm } from "react-hook-form";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Button } from "@/shared/components/shadcn-ui/button";
 import { Input } from "@/shared/components/shadcn-ui/input";
 import { Label } from "@/shared/components/shadcn-ui/label";
+
+import { Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 
 import {
   loginSchema,
@@ -39,6 +42,8 @@ export function LoginForm() {
     },
   });
 
+  const router = useRouter();
+
   const onSubmit = async (values: LoginFormValues) => {
     setFeedback(null);
 
@@ -48,6 +53,17 @@ export function LoginForm() {
       success: result.success,
       message: result.message,
     });
+
+    if (result.success) {
+      router.push("/")
+    }
+    
+    // if (result.success) {
+    //   setTimeout(() => {
+    //   router.push("/")
+    //   }, 2000)
+    // }
+
   };
 
   return (

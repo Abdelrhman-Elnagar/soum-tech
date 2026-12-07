@@ -43,7 +43,7 @@ export function OtpForm({ type }: OtpFormProps) {
       if (type === "phone") { router.push("/register/verify-email"); return; }
       const accountResult = createAccount();
       if (!accountResult.success) return accountResult;
-      router.push("/dashboard");
+      router.push("/");
     }}
     onResend={() => ({ success: true, resendAvailableAt: Date.now() + OTP_EXPIRY_SECONDS * 1000 })}
   />;
