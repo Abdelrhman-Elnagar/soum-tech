@@ -1,104 +1,108 @@
-
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Building2, CalendarDays } from "lucide-react";
+import { MapPin, Ruler } from "lucide-react";
 
 import type { Auction } from "../types/auction.types";
-import { AuctionStatusBadge } from "./auction-status-badge";
 import { AuctionCountdown } from "./auction-countdown";
+import { AuctionPrice } from "./auction-price";
+import { AuctionSchedule } from "./auction-schedule";
 
 type AuctionCardProps = {
   auction: Auction;
 };
 
-const currencyFormatter = new Intl.NumberFormat("ar-SA", {
-  style: "currency",
-  currency: "SAR",
-  maximumFractionDigits: 0,
+const areaFormatter = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 2,
 });
 
 export function AuctionCard({ auction }: AuctionCardProps) {
+  const href = `/auctions/${auction.id}`;
+  const isEnded = auction.status === "ended";
+
   return (
-    <article className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md">
-      {/* Auction Image */}
+    <article className="flex flex-col rounded-2xl border border-gray-100 bg-white p-2.5 shadow-[0_2px_14px_rgba(16,29,58,0.08)]">
+      {/* Image */}
       <Link
-        href={`/auctions/${auction.id}`}
-        className="relative block aspect-[16/10] overflow-hidden bg-gray-100"
+        href={href}
         aria-label={`عرض ${auction.title}`}
+        className="relative block aspect-[5/4] overflow-hidden rounded-xl bg-gray-100"
       >
         <Image
           src={auction.image}
           alt={auction.title}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-cover transition-transform duration-300 hover:scale-105"
+          className="object-cover"
         />
 
-        <div className="absolute right-3 top-3">
-          <AuctionStatusBadge status={auction.status} />
+        <div className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-[#0B2F3A]/70 px-3 py-1.5 text-[11px] text-white backdrop-blur-sm">
+          <MapPin size={12} className="shrink-0" />
+          <span className="truncate">{auction.location}</span>
         </div>
       </Link>
 
-      {/* Auction Information */}
-      <div className="space-y-4 p-4">
-        <h3 className="line-clamp-1 text-base font-bold text-[#101D3A]">
-          {auction.title}
-        </h3>
+      {/* Info */}
+      <div className="flex flex-1 flex-col gap-3 px-1 pb-1 pt-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="truncate text-sm font-bold text-[#101D3A]">
+              {auction.title}
+            </h3>
 
-        <div className="flex items-center gap-2 text-sm text-gray-500">
-          <MapPin size={16} className="shrink-0" />
-          <span className="truncate">{auction.location}</span>
-        </div>
-
-        <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-4">
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <Building2 size={16} />
-            <span>{auction.assetsCount} عقار</span>
-          </div>
-
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <CalendarDays size={16} />
-            <span>
-              {new Intl.DateTimeFormat("ar-SA", {
-                day: "numeric",
-                month: "short",
-              }).format(new Date(auction.endDate))}
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-lg bg-gray-50 p-3">
-          <p className="mb-1 text-xs text-gray-500">
-            {auction.status === "upcoming"
-              ? "سعر البداية"
-              : "السعر الحالي"}
-          </p>
-
-          <p className="text-lg font-bold text-[#101D3A]">
-            {currencyFormatter.format(
-              auction.status === "upcoming"
-                ? auction.startingPrice
-                : auction.currentPrice,
-            )}
-          </p>
-        </div>
-
-        {auction.status === "ongoing" && (
-          <div className="border-t border-gray-100 pt-3">
-            <p className="mb-3 text-center text-xs text-gray-500">
-              الوقت المتبقي
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-gray-500">
+              <Ruler size={13} className="shrink-0 text-[#EEA820]" />
+              <span dir="ltr">{areaFormatter.format(auction.area)}م²</span>
             </p>
+          </div>
 
-            <AuctionCountdown endDate={auction.endDate} />
+          {auction.companyLogo && (
+            <Image
+              src={auction.companyLogo}
+              alt=""
+              aria-hidden="true"
+              className="h-7 w-auto shrink-0 object-contain"
+            />
+          )}
+        </div>
+
+        {/* Status section */}
+        {auction.status === "ongoing" && (
+          <AuctionCountdown endDate={auction.endDate} />
+        )}
+
+        {auction.status === "upcoming" && (
+          <AuctionSchedule startDate={auction.startDate} />
+        )}
+
+        {isEnded && (
+          <div className="flex h-9 items-center justify-center rounded-md bg-[#E2531F] text-xs font-semibold text-white">
+            تم إغلاق المزاد
           </div>
         )}
 
-        <Link
-          href={`/auctions/${auction.id}`}
-          className="flex w-full items-center justify-center rounded-lg bg-[#101D3A] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1b315b]"
-        >
-          عرض تفاصيل المزاد
-        </Link>
+        {/* Bottom row */}
+        <div className="mt-auto flex items-end justify-between gap-3">
+          {isEnded ? (
+            <AuctionPrice
+              price={auction.currentPrice}
+              pricePerMeter={auction.pricePerMeter}
+            />
+          ) : (
+            <div>
+              <p className="text-xs font-bold text-[#101D3A]">عدد الأصول</p>
+              <p className="text-sm font-bold tabular-nums text-[#EEA820]">
+                {auction.assetsCount}
+              </p>
+            </div>
+          )}
+
+          <Link
+            href={href}
+            className="shrink-0 rounded-md bg-[#EEA820] px-4 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-[#d9930c]"
+          >
+            تفاصيل المزاد
+          </Link>
+        </div>
       </div>
     </article>
   );

@@ -1,16 +1,17 @@
-
 import { HomeHero } from "./home-hero";
 import { AuctionCompanies } from "./auction-companies";
-import { HomeAuctions } from "./home-auctions";
+import { HomeAuctions, type HomeSearchParams } from "./home-auctions";
 
-export function HomePage() {
+type HomePageProps = {
+  searchParams: HomeSearchParams;
+};
+
+export function HomePage({ searchParams }: HomePageProps) {
   return (
-    // <div className="overflow-hidden rounded-t-[28px] bg-white">
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
-        <HomeHero />
-        <AuctionCompanies />
-        <HomeAuctions />
-      </div>
-    // </div>
+    <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+      <HomeHero />
+      <AuctionCompanies />
+      <HomeAuctions searchParams={searchParams} />
+    </div>
   );
 }

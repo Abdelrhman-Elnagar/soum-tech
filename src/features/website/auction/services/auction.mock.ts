@@ -1,102 +1,64 @@
 import auction1 from "@/assets/images/auctions/auction-1.png";
+import companyLogo from "@/assets/images/partners/partner-1.png";
 
-import type { Auction } from "../types/auction.types";
+import type { Auction, AuctionStatus } from "../types/auction.types";
+
+type AuctionBase = Omit<Auction, "id" | "status">;
+
+function createAuctions(
+  status: AuctionStatus,
+  count: number,
+  base: AuctionBase,
+): Auction[] {
+  return Array.from({ length: count }, (_, index) => ({
+    ...base,
+    id: `auction-${status}-${String(index + 1).padStart(3, "0")}`,
+    status,
+  }));
+}
+
+const ongoingBase: AuctionBase = {
+  title: "فيلا الاخلاص - الدمام",
+  image: auction1, // بدّلها بصورة القائمة
+  companyLogo,
+  location: "شارع الخلخال - الدمام",
+  area: 325.22,
+  startDate: "2026-12-01T10:00:00+03:00",
+  endDate: "2026-12-20T18:00:00+03:00",
+  startingPrice: 500000000,
+  currentPrice: 500000000,
+  assetsCount: 71,
+};
+
+const upcomingBase: AuctionBase = {
+  title: "عمارة سكنية الاندلس",
+  image: auction1, // بدّلها بصورة القادمة
+  companyLogo,
+  location: "شارع الخلخال - الدمام",
+  area: 325.22,
+  startDate: "2026-12-19T13:45:00+03:00",
+  endDate: "2026-12-26T18:00:00+03:00",
+  startingPrice: 500000000,
+  currentPrice: 500000000,
+  assetsCount: 71,
+};
+
+const endedBase: AuctionBase = {
+  title: "مزاد الاسراء",
+  image: auction1, // بدّلها بصورة المنتهي (اللي عليها الختم)
+  companyLogo,
+  location: "شارع الخلخال - الدمام",
+  area: 325.22,
+  startDate: "2026-11-01T10:00:00+03:00",
+  endDate: "2026-11-10T18:00:00+03:00",
+  startingPrice: 400000000,
+  currentPrice: 500000000,
+  pricePerMeter: 200,
+  assetsCount: 71,
+};
 
 export const mockAuctions: Auction[] = [
-  {
-    id: "auction-001",
-    title: "مزاد عقاري - الرياض",
-    image: auction1,
-    location: "الرياض، المملكة العربية السعودية",
-    status: "ongoing",
-    startDate: "2026-12-01T10:00:00",
-    endDate: "2026-12-10T18:00:00",
-    startingPrice: 500000,
-    currentPrice: 650000,
-    assetsCount: 12,
-  },
-  {
-    id: "auction-002",
-    title: "مزاد عقاري - جدة",
-    image: auction1,
-    location: "جدة، المملكة العربية السعودية",
-    status: "upcoming",
-    startDate: "2026-12-12T10:00:00",
-    endDate: "2026-12-20T18:00:00",
-    startingPrice: 750000,
-    currentPrice: 750000,
-    assetsCount: 8,
-  },
-  {
-    id: "auction-003",
-    title: "مزاد عقاري - الدمام",
-    image: auction1,
-    location: "الدمام، المملكة العربية السعودية",
-    status: "ended",
-    startDate: "2026-11-01T10:00:00",
-    endDate: "2026-11-10T18:00:00",
-    startingPrice: 400000,
-    currentPrice: 580000,
-    assetsCount: 15,
-  },
-  {
-    id: "auction-004",
-    title: "مزاد عقاري - مكة المكرمة",
-    image: auction1,
-    location: "مكة المكرمة، المملكة العربية السعودية",
-    status: "ongoing",
-    startDate: "2026-12-03T10:00:00",
-    endDate: "2026-12-15T18:00:00",
-    startingPrice: 900000,
-    currentPrice: 950000,
-    assetsCount: 6,
-  },
-  {
-    id: "auction-005",
-    title: "مزاد عقاري - الرياض",
-    image: auction1,
-    location: "الرياض، المملكة العربية السعودية",
-    status: "ongoing",
-    startDate: "2026-12-01T10:00:00",
-    endDate: "2026-12-10T18:00:00",
-    startingPrice: 500000,
-    currentPrice: 650000,
-    assetsCount: 12,
-  },
-  {
-    id: "auction-006",
-    title: "مزاد عقاري - جدة",
-    image: auction1,
-    location: "جدة، المملكة العربية السعودية",
-    status: "upcoming",
-    startDate: "2026-12-12T10:00:00",
-    endDate: "2026-12-20T18:00:00",
-    startingPrice: 750000,
-    currentPrice: 750000,
-    assetsCount: 8,
-  },
-  {
-    id: "auction-007",
-    title: "مزاد عقاري - الدمام",
-    image: auction1,
-    location: "الدمام، المملكة العربية السعودية",
-    status: "ended",
-    startDate: "2026-11-01T10:00:00",
-    endDate: "2026-11-10T18:00:00",
-    startingPrice: 400000,
-    currentPrice: 580000,
-    assetsCount: 15,
-  },
-  {
-    id: "auction-008",
-    title: "مزاد عقاري - مكة المكرمة",
-    image: auction1,
-    location: "مكة المكرمة، المملكة العربية السعودية",
-    status: "ongoing",
-    startDate: "2026-12-03T10:00:00",
-    endDate: "2026-12-15T18:00:00",
-    startingPrice: 900000,
-    currentPrice: 950000,
-    assetsCount: 6,
-  },
+  ...createAuctions("ongoing", 8, ongoingBase),
+  ...createAuctions("upcoming", 8, upcomingBase),
+  ...createAuctions("ended", 8, endedBase),
 ];
