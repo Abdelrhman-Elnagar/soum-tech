@@ -25,7 +25,7 @@ export function AuctionCard({ auction }: AuctionCardProps) {
       <Link
         href={href}
         aria-label={`عرض ${auction.title}`}
-        className="relative block aspect-[5/4] overflow-hidden rounded-xl bg-gray-100"
+        className="group relative block aspect-[5/4] overflow-hidden rounded-xl bg-gray-100"
       >
         <Image
           src={auction.image}
@@ -34,10 +34,11 @@ export function AuctionCard({ auction }: AuctionCardProps) {
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           className="object-cover"
         />
-
-        <div className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-[#0B2F3A]/70 px-3 py-1.5 text-[11px] text-white backdrop-blur-sm">
+        <div className="opacity-0 group-hover:opacity-100 ">
+        <div className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-[#0B2F3A]/70 px-3 py-1.5 text-[11px] text-white backdrop-blur-sm rounded-b-xl">
           <MapPin size={12} className="shrink-0" />
           <span className="truncate">{auction.location}</span>
+        </div>
         </div>
       </Link>
 

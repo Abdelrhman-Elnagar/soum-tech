@@ -58,7 +58,7 @@ const endedBase: AuctionBase = {
 };
 
 export const mockAuctions: Auction[] = [
-  ...createAuctions("ongoing", 8, ongoingBase),
-  ...createAuctions("upcoming", 8, upcomingBase),
-  ...createAuctions("ended", 8, endedBase),
+  ...createAuctions("ongoing", 24, ongoingBase),
+  ...createAuctions("upcoming", 24, upcomingBase),
+  ...createAuctions("ended", 24, endedBase),
 ];
