@@ -34,7 +34,8 @@ export function AuctionCard({ auction }: AuctionCardProps) {
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           className="object-cover"
         />
-        <div className="opacity-0 group-hover:opacity-100 ">
+        {/* <div className="opacity-0 group-hover:opacity-100 transform transition-opacity duration-300 absolute inset-0 bg-black/20" > */}
+        <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300" >
         <div className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-[#0B2F3A]/70 px-3 py-1.5 text-[11px] text-white backdrop-blur-sm rounded-b-xl">
           <MapPin size={12} className="shrink-0" />
           <span className="truncate">{auction.location}</span>
