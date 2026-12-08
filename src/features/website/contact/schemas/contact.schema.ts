@@ -1,28 +1,16 @@
-import type {
-  ContactFormErrors,
-  ContactFormValues,
-} from "../types/contact.types";
+import { z } from "zod";
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const contactSchema = z.object({
+  name: z.string().trim().min(2, "من فضلك أدخل الاسم"),
+  email: z
+    .string()
+    .trim()
+    .min(1, "من فضلك أدخل البريد الالكتروني")
+    .email("البريد الالكتروني غير صحيح"),
+  message: z
+    .string()
+    .trim()
+    .min(10, "الرسالة قصيرة جدًا (10 أحرف على الأقل)"),
+});
 
-export function validateContactForm(
-  values: ContactFormValues,
-): ContactFormErrors {
-  const errors: ContactFormErrors = {};
-
-  if (values.name.trim().length < 2) {
-    errors.name = "من فضلك أدخل الاسم";
-  }
-
-  if (!values.email.trim()) {
-    errors.email = "من فضلك أدخل البريد الالكتروني";
-  } else if (!emailPattern.test(values.email.trim())) {
-    errors.email = "البريد الالكتروني غير صحيح";
-  }
-
-  if (values.message.trim().length < 10) {
-    errors.message = "الرسالة قصيرة جدًا (10 أحرف على الأقل)";
-  }
-
-  return errors;
-}
+export type ContactFormValues = z.infer<typeof contactSchema>;
