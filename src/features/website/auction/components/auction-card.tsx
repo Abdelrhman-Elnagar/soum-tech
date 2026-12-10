@@ -16,7 +16,7 @@ const areaFormatter = new Intl.NumberFormat("en-US", {
 });
 
 export function AuctionCard({ auction }: AuctionCardProps) {
-  const href = `/auctions/${auction.id}`;
+  const href = `/auctions/${auction.id}/assets`;
   const isEnded = auction.status === "ended";
 
   return (
