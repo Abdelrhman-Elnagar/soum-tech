@@ -1,38 +1,45 @@
-
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  ChevronDown,
-  ChevronUp,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronDown, ChevronUp, LogOut, type LucideIcon } from "lucide-react";
+
+import logo from "@/assets/logos/soumtech-logo.svg";
 
 export type SidebarItem = {
   label: string;
   href?: string;
   icon: LucideIcon;
+  /** true = active only on the exact path (home, dashboard root) */
+  exact?: boolean;
   children?: SidebarItem[];
 };
 
 type DashboardSidebarProps = {
   items: SidebarItem[];
   onNavigate?: () => void;
+  onLogout?: () => void;
 };
+
+const baseItem =
+  "flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm transition-colors";
+const activeItem = "bg-white font-semibold text-brand-orange";
+const idleItem = "text-white hover:bg-white/10";
 
 export function DashboardSidebar({
   items,
   onNavigate,
+  onLogout,
 }: DashboardSidebarProps) {
   const pathname = usePathname();
-
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
 
-  const isActive = (href?: string) => {
+  const isActive = (item: SidebarItem) => {
+    const { href, exact } = item;
     if (!href || href === "#") return false;
-
+    if (exact) return pathname === href;
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
@@ -45,26 +52,19 @@ export function DashboardSidebar({
   };
 
   return (
-    <aside className="flex h-screen w-64 shrink-0 flex-col bg-[#1B205B] text-white">
+    <aside className="flex h-full w-64 shrink-0 flex-col bg-brand-navy text-white lg:bg-transparent">
       {/* Logo */}
-      <div className="flex h-20 shrink-0 items-center justify-center border-b border-white/10">
-        <span className="text-xl font-bold">SOUMTECH</span>
+      <div className="flex h-24 shrink-0 items-center justify-center">
+        <Image src={logo} alt="سومتك" priority className="h-12 w-auto" />
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-2 overflow-y-auto p-3">
-        {items.map((item) => {
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">        {items.map((item) => {
           const Icon = item.icon;
           const hasChildren = Boolean(item.children?.length);
-
-          const hasActiveChild = item.children?.some((child) =>
-            isActive(child.href)
-          );
-
+          const hasActiveChild = item.children?.some(isActive);
           const isExpanded =
             expandedItems.includes(item.label) || Boolean(hasActiveChild);
-
-          const active = isActive(item.href);
 
           return (
             <div key={item.label}>
@@ -73,17 +73,18 @@ export function DashboardSidebar({
                   type="button"
                   onClick={() => toggleItem(item.label)}
                   aria-expanded={isExpanded}
-                  className={`flex w-full items-center justify-between rounded-lg px-3 py-3 text-sm transition-colors ${
-                    hasActiveChild
-                      ? "bg-white/15 text-white"
-                      : "text-white/80 hover:bg-white/10 hover:text-white"
-                  }`}
+                  className={`${baseItem} justify-between ${
+                  hasActiveChild
+                    ? activeItem
+                    : isExpanded
+                      ? "bg-white/10 text-white"
+                      : idleItem
+                }`}
                 >
                   <span className="flex items-center gap-3">
                     <Icon size={18} />
                     {item.label}
                   </span>
-
                   {isExpanded ? (
                     <ChevronUp size={16} />
                   ) : (
@@ -93,11 +94,10 @@ export function DashboardSidebar({
               ) : (
                 <Link
                   href={item.href ?? "#"}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition-colors ${
-                    active
-                      ? "bg-[#EEA820] font-semibold text-[#1B205B]"
-                      : "text-white/80 hover:bg-white/10 hover:text-white"
+                  onClick={onNavigate}
+                  aria-current={isActive(item) ? "page" : undefined}
+                  className={`${baseItem} ${
+                    isActive(item) ? activeItem : idleItem
                   }`}
                 >
                   <Icon size={18} />
@@ -106,20 +106,21 @@ export function DashboardSidebar({
               )}
 
               {hasChildren && isExpanded && (
-                <div className="mr-5 mt-1 space-y-1 border-r border-white/20 pr-3">
+                <div className="mt-1 space-y-1 rounded-xl bg-black/20 p-2">
                   {item.children?.map((child) => {
                     const ChildIcon = child.icon;
-                    const childActive = isActive(child.href);
+                    const childActive = isActive(child);
 
                     return (
                       <Link
                         key={child.label}
                         href={child.href ?? "#"}
+                        onClick={onNavigate}
                         aria-current={childActive ? "page" : undefined}
                         className={`flex items-center gap-3 rounded-lg px-3 py-2 text-xs transition-colors ${
                           childActive
-                            ? "bg-white/15 font-semibold text-white"
-                            : "text-white/70 hover:bg-white/10 hover:text-white"
+                            ? "bg-brand-orange/15 font-semibold text-brand-orange"
+                            : "text-white/80 hover:bg-white/10 hover:text-white"
                         }`}
                       >
                         <ChildIcon size={15} />
@@ -132,6 +133,16 @@ export function DashboardSidebar({
             </div>
           );
         })}
+
+        {/* Logout */}
+        <button
+          type="button"
+          onClick={onLogout}
+          className={`${baseItem} ${idleItem}`}
+        >
+          <LogOut size={18} />
+          تسجيل الخروج
+        </button>
       </nav>
     </aside>
   );

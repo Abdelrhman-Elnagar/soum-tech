@@ -1,7 +1,7 @@
-
 import {
   Home,
-  LayoutDashboard,
+  Command,
+  Heart,
   Gavel,
   Wallet,
   ArrowLeftRight,
@@ -18,16 +18,18 @@ export const userSidebarItems: SidebarItem[] = [
     label: "الرئيسية",
     href: "/",
     icon: Home,
+    exact: true,
   },
   {
     label: "لوحة التحكم",
     href: "/user-portal",
-    icon: LayoutDashboard,
+    icon: Command,
+    exact: true,
   },
   {
     label: "المزادات المسجلة",
     href: "/user-portal/registered-auctions",
-    icon: Gavel,
+    icon: Heart,
   },
   {
     label: "محفظتي",

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -32,7 +31,7 @@ export function DashboardShell({
     sidebarType === "user" ? userSidebarItems : adminSidebarItems;
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex h-screen gap-4 overflow-hidden bg-brand-navy p-3 lg:p-4">
       {isSidebarOpen && (
         <button
           type="button"
@@ -43,7 +42,7 @@ export function DashboardShell({
       )}
 
       <div
-        className={`fixed inset-y-0 right-0 z-50 transition-transform duration-300 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 right-0 z-50 transition-transform duration-300 lg:static lg:h-full lg:translate-x-0 ${
           isSidebarOpen
             ? "translate-x-0"
             : "translate-x-full lg:translate-x-0"
@@ -52,11 +51,12 @@ export function DashboardShell({
         <DashboardSidebar
           items={sidebarItems}
           onNavigate={() => setIsSidebarOpen(false)}
+          // TODO: hook up logout (see core/auth/auth-client.ts)
         />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex h-20 items-center gap-4 border-b bg-white px-4 lg:px-6">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-3xl bg-white">
+        <div className="flex shrink-0 items-center gap-3 px-6 pt-6 lg:px-8">
           <button
             type="button"
             aria-label={isSidebarOpen ? "إغلاق القائمة" : "فتح القائمة"}
@@ -71,7 +71,7 @@ export function DashboardShell({
           </div>
         </div>
 
-        <main className="flex-1 p-4 lg:p-6">
+        <main className="mt-4 flex-1 overflow-y-auto bg-[#F7F8FA] p-4 lg:p-6">
           {children}
         </main>
       </div>

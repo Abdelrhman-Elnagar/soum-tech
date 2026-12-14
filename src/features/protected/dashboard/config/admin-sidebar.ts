@@ -1,18 +1,18 @@
-
 import {
   Gavel,
   FileText,
-  Banknote,
+  Wallet,
   Users,
   Building2,
-  TrendingUp,
+  FileSpreadsheet,
   Settings,
-  Award,
   ShieldCheck,
+  KeyRound,
 } from "lucide-react";
 
 import type { SidebarItem } from "../components/dashboard-sidebar";
 
+// TODO: confirm these routes match your admin-portal folders
 export const adminSidebarItems: SidebarItem[] = [
   {
     label: "قائمة المزادات",
@@ -27,7 +27,7 @@ export const adminSidebarItems: SidebarItem[] = [
   {
     label: "طلبات السحب",
     href: "/admin-portal/withdrawals",
-    icon: Banknote,
+    icon: Wallet,
   },
   {
     label: "قائمة الموظفين",
@@ -42,12 +42,12 @@ export const adminSidebarItems: SidebarItem[] = [
   {
     label: "المزايدات",
     href: "/admin-portal/bids",
-    icon: TrendingUp,
+    icon: Gavel,
   },
   {
     label: "البيانات المالية",
     href: "/admin-portal/financial-data",
-    icon: Banknote,
+    icon: FileSpreadsheet,
   },
   {
     label: "الإعدادات",
@@ -56,12 +56,12 @@ export const adminSidebarItems: SidebarItem[] = [
       {
         label: "الامتياز",
         href: "/admin-portal/settings/privileges",
-        icon: Award,
+        icon: ShieldCheck,
       },
       {
         label: "الصلاحيات",
         href: "/admin-portal/settings/permissions",
-        icon: ShieldCheck,
+        icon: KeyRound,
       },
     ],
   },
