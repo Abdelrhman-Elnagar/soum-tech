@@ -1,0 +1,19 @@
+
+import { DashboardLayout } from "@/features/protected/dashboard/components/dashboard-layout";
+
+import type { ReactNode } from "react";
+
+export default function UserPortalLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return (
+    <DashboardLayout
+      sidebarType="user"
+      title="لوحة المستخدم"
+    >
+      {children}
+    </DashboardLayout>
+  );
+}
