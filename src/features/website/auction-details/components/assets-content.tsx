@@ -17,7 +17,7 @@ export function AssetsContent({
   assets,
   auctionId,
 }: AssetsContentProps) {
-  const [viewMode, setViewMode] = useState<AssetViewMode>("grid");
+  const [viewMode, setViewMode] = useState<AssetViewMode>("list");
 
   return (
     <div>

@@ -55,7 +55,7 @@ export function DashboardSidebar({
     <aside className="flex h-full w-64 shrink-0 flex-col bg-brand-navy text-white lg:bg-transparent">
       {/* Logo */}
       <div className="flex h-24 shrink-0 items-center justify-center">
-        <Image src={logo} alt="سومتك" priority className="h-12 w-auto" />
+        <Image src={logo} alt="سومتك" priority className="h-15 w-auto" />
       </div>
 
       {/* Navigation */}

@@ -1,5 +1,5 @@
 
-import { DashboardLayout } from "@/features/protected/dashboard/components/dashboard-layout";
+import { DashboardLayout } from "@/features/protected/dashboard/shared/components/dashboard-layout";
 
 import type { ReactNode } from "react";
 

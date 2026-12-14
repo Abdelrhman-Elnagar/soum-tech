@@ -1,5 +1,5 @@
 import { HomeHero } from "./home-hero";
-import { AuctionCompanies } from "./auction-companies";
+import { AuctionCompanies } from "@/features/website/partnership/components/partners-section";
 import { HomeAuctions, type HomeSearchParams } from "./home-auctions";
 
 type HomePageProps = {
