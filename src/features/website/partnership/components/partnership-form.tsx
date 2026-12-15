@@ -1,26 +1,122 @@
-
 "use client";
 
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 
-import {
-  partnershipSchema,
-} from "../schemas/partnership.schema";
+import { Button } from "@/shared/components/shadcn-ui/button";
+import { Input } from "@/shared/components/shadcn-ui/input";
+import { Label } from "@/shared/components/shadcn-ui/label";
+import { cn } from "@/lib/utils";
 
-import type {
-  PartnershipFormValues,
-} from "../types/partnership.types";
+import { partnershipSchema } from "../schemas/partnership.schema";
+
+import type { PartnershipFormValues } from "../types/partnership.types";
 
 type PartnershipFormProps = {
   onSubmit: (values: PartnershipFormValues) => void;
   onCancel: () => void;
 };
 
-export function PartnershipForm({
-  onSubmit,
-  onCancel,
-}: PartnershipFormProps) {
+/* ---------- Design tokens (من الفيجما) ---------- */
+const GOLD = "#EEA820";
+const UPLOAD_BLUE = "#1F5BE0"; // قارنه بالـ eyedropper في الفيجما وعدّله لو مختلف
+
+const fields = [
+  { name: "fullName", label: "الاسم الكامل", placeholder: "ادخل الاسم الكامل", required: true },
+  { name: "identityNumber", label: "رقم الهوية", placeholder: "ادخل رقم الهوية", required: true },
+  { name: "phone", label: "رقم الجوال", placeholder: "ادخل رقم الجوال", required: true },
+  { name: "companyName", label: "اسم الشركة", placeholder: "ادخل اسم الشركة", required: false },
+  { name: "commercialRegisterNumber", label: "رقم السجل التجاري", placeholder: "ادخل رقم السجل التجاري", required: true },
+  { name: "email", label: "البريد الإلكتروني", placeholder: "ادخل البريد الإلكتروني", required: true },
+  { name: "taxNumber", label: "الرقم الضريبي", placeholder: "ادخل الرقم الضريبي", required: false },
+  { name: "falLicenseNumber", label: "رقم رخصة فال للمزادات", placeholder: "ادخل رقم رخصة فال", required: true },
+] as const;
+
+const files = [
+  { name: "commercialRegisterFile", label: "صورة السجل التجاري" },
+  { name: "taxCertificateFile", label: "الشهادة الضريبية" },
+  { name: "companyLogo", label: "شعار الشركة" },
+] as const;
+
+/* ---------- Small building blocks ---------- */
+
+function FieldLabel({
+  htmlFor,
+  required,
+  children,
+}: {
+  htmlFor: string;
+  required?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Label htmlFor={htmlFor} className="gap-1 text-sm font-medium text-[#344054]">
+      {children}
+      {required && <span className="text-red-500">*</span>}
+    </Label>
+  );
+}
+
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return <p className="text-xs text-red-500">{message}</p>;
+}
+
+function FileField({
+  id,
+  label,
+  registration,
+  error,
+}: {
+  id: string;
+  label: string;
+  registration: UseFormRegisterReturn;
+  error?: string;
+}) {
+  const [fileName, setFileName] = useState("");
+
+  return (
+    <div className="space-y-2">
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+
+      <label className="flex h-11 cursor-pointer items-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50 focus-within:ring-2 focus-within:ring-[#EEA820]/50">
+        <span
+          className={cn(
+            "flex-1 truncate px-3 text-sm",
+            fileName ? "text-gray-800" : "text-gray-400",
+          )}
+        >
+          {fileName || label}
+        </span>
+
+        <span
+          className="flex h-full items-center px-6 text-xs font-medium text-white"
+          style={{ backgroundColor: UPLOAD_BLUE }}
+        >
+          تحميل الملف
+        </span>
+
+        <input
+          id={id}
+          type="file"
+          className="sr-only"
+          {...registration}
+          onChange={(event) => {
+            registration.onChange(event);
+            setFileName(event.target.files?.[0]?.name ?? "");
+          }}
+        />
+      </label>
+
+      <FieldError message={error} />
+    </div>
+  );
+}
+
+/* ---------- Form ---------- */
+
+export function PartnershipForm({ onSubmit, onCancel }: PartnershipFormProps) {
   const {
     register,
     handleSubmit,
@@ -39,101 +135,64 @@ export function PartnershipForm({
     },
   });
 
-  const fields = [
-    { name: "fullName", label: "الاسم الكامل" },
-    { name: "identityNumber", label: "رقم الهوية" },
-    { name: "phone", label: "رقم الجوال" },
-    { name: "companyName", label: "اسم الشركة" },
-    { name: "commercialRegisterNumber", label: "رقم السجل التجاري" },
-    { name: "email", label: "البريد الإلكتروني" },
-    { name: "taxNumber", label: "الرقم الضريبي" },
-    { name: "falLicenseNumber", label: "رقم رخصة فال للمزادات" },
-  ] as const;
-
-  const files = [
-    {
-      name: "commercialRegisterFile",
-      label: "صورة السجل التجاري",
-    },
-    {
-      name: "taxCertificateFile",
-      label: "الشهادة الضريبية",
-    },
-    {
-      name: "companyLogo",
-      label: "شعار الشركة",
-    },
-  ] as const;
-
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="space-y-5"
+      noValidate
+      className="space-y-4"
       dir="rtl"
     >
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {fields.map((field) => (
+      {fields.map((field) => {
+        const error = errors[field.name]?.message;
+
+        return (
           <div key={field.name} className="space-y-2">
-            <label htmlFor={field.name} className="text-sm font-medium">
+            <FieldLabel htmlFor={field.name} required={field.required}>
               {field.label}
-              <span className="text-red-500"> *</span>
-            </label>
+            </FieldLabel>
 
-            <input
+            <Input
               id={field.name}
+              placeholder={field.placeholder}
+              aria-invalid={!!error}
+              className="h-11 border-gray-200 bg-gray-50 px-3 text-sm placeholder:text-gray-400 focus-visible:border-[#EEA820] focus-visible:ring-[#EEA820]/30"
               {...register(field.name)}
-              className="w-full rounded-lg border px-3 py-2 outline-none focus:ring-2 focus:ring-amber-500"
             />
 
-            {errors[field.name] && (
-              <p className="text-sm text-red-500">
-                {errors[field.name]?.message}
-              </p>
-            )}
+            <FieldError message={error} />
           </div>
-        ))}
-      </div>
+        );
+      })}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {files.map((file) => (
-          <div key={file.name} className="space-y-2">
-            <label htmlFor={file.name} className="text-sm font-medium">
-              {file.label}
-              <span className="text-red-500"> *</span>
-            </label>
+      {files.map((file) => (
+        <FileField
+          key={file.name}
+          id={file.name}
+          label={file.label}
+          registration={register(file.name)}
+          error={errors[file.name]?.message as string | undefined}
+        />
+      ))}
 
-            <input
-              id={file.name}
-              type="file"
-              {...register(file.name)}
-              className="w-full rounded-lg border p-2"
-            />
-
-            {errors[file.name] && (
-              <p className="text-sm text-red-500">
-                {errors[file.name]?.message}
-              </p>
-            )}
-          </div>
-        ))}
-      </div>
-
-      <div className="flex justify-start gap-3">
-        <button
+      {/* في RTL: justify-end = ناحية الشمال، و"إلغاء" يمين "تأكيد" زي الفيجما */}
+      <div className="flex justify-end gap-3 pt-2">
+        <Button
           type="button"
+          variant="outline"
           onClick={onCancel}
-          className="rounded-lg border px-6 py-2"
+          className="h-10 min-w-32 border-[#EEA820] bg-white px-6 text-sm font-medium text-[#101D3A] hover:bg-amber-50"
         >
           إلغاء
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-lg bg-amber-500 px-6 py-2 text-white disabled:opacity-50"
+          className="h-10 min-w-32 px-6 text-sm font-semibold text-white hover:opacity-90"
+          style={{ backgroundColor: GOLD }}
         >
           {isSubmitting ? "جاري الإرسال..." : "تأكيد"}
-        </button>
+        </Button>
       </div>
     </form>
   );

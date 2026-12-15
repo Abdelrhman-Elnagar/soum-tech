@@ -1,4 +1,3 @@
-
 "use client";
 
 import { PartnershipForm } from "./partnership-form";
@@ -26,14 +25,14 @@ export function PartnershipModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="partnership-modal-title"
-        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
         onClick={(event) => event.stopPropagation()}
         dir="rtl"
       >
         <div className="mb-6 flex items-center justify-between">
           <h2
             id="partnership-modal-title"
-            className="text-xl font-bold"
+            className="text-lg font-bold text-[#101D3A]"
           >
             انضم لقائمة شركائنا
           </h2>
@@ -42,16 +41,25 @@ export function PartnershipModal({
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="text-2xl text-gray-500 hover:text-gray-800"
+            className="flex size-8 items-center justify-center rounded-lg bg-gray-100 text-gray-600 transition hover:bg-gray-200"
           >
-            ×
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-4"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
           </button>
         </div>
 
-        <PartnershipForm
-          onSubmit={onSubmit}
-          onCancel={onClose}
-        />
+        <PartnershipForm onSubmit={onSubmit} onCancel={onClose} />
       </div>
     </div>
   );
