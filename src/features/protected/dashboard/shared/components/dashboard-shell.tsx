@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
+
+import { cn } from "@/lib/utils";
 
 import {
   DashboardSidebar,
@@ -25,32 +27,47 @@ export function DashboardShell({
   sidebarType,
   title,
 }: DashboardShellProps) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  // Mobile: sidebar slides in over the page. Desktop: sidebar collapses away.
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
 
   const sidebarItems: SidebarItem[] =
     sidebarType === "user" ? userSidebarItems : adminSidebarItems;
 
+  const toggleSidebar = () => {
+    // 1024px = Tailwind's `lg` breakpoint
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      setIsDesktopCollapsed((prev) => !prev);
+    } else {
+      setIsMobileOpen((prev) => !prev);
+    }
+  };
+
   return (
-    <div className="flex h-screen gap-4 overflow-hidden bg-brand-navy p-3 lg:p-4">
-      {isSidebarOpen && (
+    <div className="flex h-screen overflow-hidden bg-brand-navy p-3 lg:p-4">
+      {isMobileOpen && (
         <button
           type="button"
           aria-label="إغلاق القائمة"
-          onClick={() => setIsSidebarOpen(false)}
+          onClick={() => setIsMobileOpen(false)}
           className="fixed inset-0 z-40 bg-black/40 lg:hidden"
         />
       )}
 
       <div
-        className={`fixed inset-y-0 right-0 z-50 transition-transform duration-300 lg:static lg:h-full lg:translate-x-0 ${
-          isSidebarOpen
-            ? "translate-x-0"
-            : "translate-x-full lg:translate-x-0"
-        }`}
+        id="dashboard-sidebar"
+        className={cn(
+          "fixed inset-y-0 right-0 z-50 transition-[transform,width,margin,visibility] duration-300",
+          "lg:static lg:h-full lg:translate-x-0 lg:overflow-hidden",
+          // mobile
+          isMobileOpen ? "translate-x-0" : "max-lg:invisible translate-x-full",
+          // desktop
+          isDesktopCollapsed ? "lg:invisible lg:me-0 lg:w-0" : "lg:me-4 lg:w-64",
+        )}
       >
         <DashboardSidebar
           items={sidebarItems}
-          onNavigate={() => setIsSidebarOpen(false)}
+          onNavigate={() => setIsMobileOpen(false)}
           // TODO: hook up logout (see core/auth/auth-client.ts)
         />
       </div>
@@ -59,11 +76,12 @@ export function DashboardShell({
         <div className="flex shrink-0 items-center gap-3 px-6 pt-6 lg:px-8">
           <button
             type="button"
-            aria-label={isSidebarOpen ? "إغلاق القائمة" : "فتح القائمة"}
-            onClick={() => setIsSidebarOpen((prev) => !prev)}
-            className="rounded-lg p-2 text-gray-600 hover:bg-gray-100 lg:hidden"
+            aria-label="تبديل القائمة الجانبية"
+            aria-controls="dashboard-sidebar"
+            onClick={toggleSidebar}
+            className="mb-4 rounded-lg p-2 text-brand-orange transition-colors hover:bg-gray-100"
           >
-            {isSidebarOpen ? <X size={22} /> : <Menu size={22} />}
+            <Menu size={24} />
           </button>
 
           <div className="min-w-0 flex-1">
