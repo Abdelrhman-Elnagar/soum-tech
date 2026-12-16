@@ -1,0 +1,4571 @@
+﻿
+// ===== src/app/(protected)/layout.tsx =====
+import type { ReactNode } from "react";
+
+export default function ProtectedLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return <>{children}</>;
+}
+
+// ===== src/app/(protected)/admin-portal/companies/requests/[request-id]/page.tsx =====
+import { notFound } from "next/navigation";
+
+import { PartnershipRequestDetailsView } from "@/features/protected/dashboard/admin-panel/companies/components/partnership-requests/partnership-request-details";
+import { getPartnershipRequestById } from "@/features/protected/dashboard/admin-panel/companies/services/partnership-admin.service";
+
+type PartnershipRequestRouteProps = {
+  params: Promise<{ "request-id": string }>;
+};
+
+export default async function PartnershipRequestRoute({
+  params,
+}: PartnershipRequestRouteProps) {
+  const { "request-id": requestId } = await params;
+  const request = await getPartnershipRequestById(requestId);
+
+  if (!request) notFound();
+
+  return <PartnershipRequestDetailsView request={request} />;
+}
+
+// ===== src/app/(protected)/admin-portal/companies/page.tsx =====
+import { CompaniesPage } from "@/features/protected/dashboard/admin-panel/companies/components/companies-list/companies-page";
+
+import type { RawSearchParams } from "@/features/protected/dashboard/admin-panel/companies/utils/companies-search-params";
+
+type AdminCompaniesRouteProps = {
+  searchParams: Promise<RawSearchParams>;
+};
+
+export default async function AdminCompaniesRoute({
+  searchParams,
+}: AdminCompaniesRouteProps) {
+  return <CompaniesPage searchParams={await searchParams} />;
+}
+
+// ===== src/app/(protected)/admin-portal/financial-data/page.tsx =====
+import { FinancialDataPage } from "@/features/protected/dashboard/admin-panel/financial-data/components/financial-data-page";
+
+import type { RawSearchParams } from "@/features/protected/dashboard/admin-panel/financial-data/utils/financial-data-search-params";
+
+type AdminFinancialDataRouteProps = {
+  searchParams: Promise<RawSearchParams>;
+};
+
+export default async function AdminFinancialDataRoute({
+  searchParams,
+}: AdminFinancialDataRouteProps) {
+  return <FinancialDataPage searchParams={await searchParams} />;
+}
+
+// ===== src/app/(protected)/admin-portal/invoices/page.tsx =====
+import { InvoicesPage } from "@/features/protected/dashboard/admin-panel/invoices/components/invoices-page";
+
+import type { RawSearchParams } from "@/features/protected/dashboard/admin-panel/invoices/utils/invoices-search-params";
+
+type AdminInvoicesRouteProps = {
+  searchParams: Promise<RawSearchParams>;
+};
+
+export default async function AdminInvoicesRoute({
+  searchParams,
+}: AdminInvoicesRouteProps) {
+  return <InvoicesPage searchParams={await searchParams} />;
+}
+
+// ===== src/app/(protected)/admin-portal/withdrawals/page.tsx =====
+import { WithdrawalsPage } from "@/features/protected/dashboard/admin-panel/withdrawals/components/withdrawals-page";
+
+import type { RawSearchParams } from "@/features/protected/dashboard/admin-panel/withdrawals/utils/withdrawals-search-params";
+
+type AdminWithdrawalsRouteProps = {
+  searchParams: Promise<RawSearchParams>;
+};
+
+export default async function AdminWithdrawalsRoute({
+  searchParams,
+}: AdminWithdrawalsRouteProps) {
+  return <WithdrawalsPage searchParams={await searchParams} />;
+}
+
+// ===== src/app/(protected)/admin-portal/layout.tsx =====
+
+import { DashboardLayout } from "@/features/protected/dashboard/shared/components/dashboard-layout";
+
+import type { ReactNode } from "react";
+
+export default function AdminPortalLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return (
+    <DashboardLayout
+      sidebarType="admin"
+      title="لوحة الإدارة"
+    >
+      {children}
+    </DashboardLayout>
+  );
+}
+
+
+// ===== src/app/(protected)/admin-portal/page.tsx =====
+export default function AdminPortalPage() {
+  return <h1>مرحبًا بك في بوابة الإدارة</h1>;
+}
+
+// ===== src/app/(protected)/user-portal/layout.tsx =====
+
+import { DashboardLayout } from "@/features/protected/dashboard/shared/components/dashboard-layout";
+
+import type { ReactNode } from "react";
+
+export default function UserPortalLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return (
+    <DashboardLayout
+      sidebarType="user"
+      title="لوحة المستخدم"
+    >
+      {children}
+    </DashboardLayout>
+  );
+}
+
+
+// ===== src/app/(protected)/user-portal/page.tsx =====
+export default function UserPortalPage() {
+  return <h1>مرحبًا بك في بوابة المستخدم</h1>;
+}
+
+// ===== src/features/protected/dashboard/admin-panel/companies/components/companies-list/companies-filters.tsx =====
+import Link from "next/link";
+import { Building2, Phone, Mail, ReceiptText } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+import {
+  buildCompaniesHref,
+  COMPANIES_BASE_PATH,
+} from "../../utils/companies-search-params";
+
+import type { CompaniesFilters } from "../../types/company.types";
+
+type CompaniesFiltersProps = {
+  filters: CompaniesFilters;
+};
+
+const fields = [
+  { name: "name", key: "name", placeholder: "اسم الشركة", icon: Building2 },
+  { name: "phone", key: "phone", placeholder: "رقم الجوال", icon: Phone },
+  { name: "email", key: "email", placeholder: "البريد الالكتروني", icon: Mail },
+  {
+    name: "cr",
+    key: "commercialRegister",
+    placeholder: "السجل التجاري",
+    icon: ReceiptText,
+  },
+] as const;
+
+/**
+ * Plain GET form: submitting it puts the filters in the URL, so the server
+ * component re-renders with the filtered list (and pagination keeps them).
+ */
+export function CompaniesFilters({ filters }: CompaniesFiltersProps) {
+  return (
+    <form
+      key={JSON.stringify(filters)}
+      method="get"
+      action={COMPANIES_BASE_PATH}
+      className="flex flex-wrap items-center gap-y-3 border-b border-gray-200 px-6 py-4"
+    >
+      <input type="hidden" name="tab" value="companies" />
+
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-y-3">
+        {fields.map(({ name, key, placeholder, icon: Icon }, index) => (
+          <label
+            key={name}
+            className={cn(
+              "flex min-w-44 flex-1 items-center gap-2 px-4",
+              index > 0 && "border-s border-gray-200",
+            )}
+          >
+            <Icon size={20} className="shrink-0 text-[#EEA820]" />
+            <input
+              name={name}
+              defaultValue={filters[key]}
+              placeholder={placeholder}
+              className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-gray-400"
+            />
+          </label>
+        ))}
+      </div>
+
+      <div className="flex items-center gap-2">
+        <Link
+          href={buildCompaniesHref({ tab: "companies" })}
+          className="inline-flex h-10 items-center rounded-lg border border-[#EEA820] px-4 text-xs font-medium text-[#EEA820] transition-colors hover:bg-amber-50"
+        >
+          اعادة تعيين
+        </Link>
+
+        <button
+          type="submit"
+          className="h-10 min-w-20 rounded-lg bg-[#EEA820] px-5 text-xs font-medium text-white transition-opacity hover:opacity-90"
+        >
+          بحث
+        </button>
+      </div>
+    </form>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/companies/components/companies-list/companies-page.tsx =====
+import {
+  getCompanies,
+  getCompaniesTabCounts,
+  getPartnershipRequests,
+  getSupervisors,
+} from "../../services/partnership-admin.service";
+import {
+  buildCompaniesHref,
+  parseCompaniesSearchParams,
+  type RawSearchParams,
+} from "../../utils/companies-search-params";
+
+import { CompaniesFilters } from "./companies-filters";
+import { CompaniesPagination } from "./companies-pagination";
+import { CompaniesTable } from "./companies-table";
+import { CompaniesTabs } from "./companies-tabs";
+import { PartnershipRequestsTable } from "../partnership-requests/partnership-requests-table";
+
+type CompaniesPageProps = {
+  searchParams: RawSearchParams;
+};
+
+export async function CompaniesPage({ searchParams }: CompaniesPageProps) {
+  const query = parseCompaniesSearchParams(searchParams);
+  const counts = await getCompaniesTabCounts();
+
+  const isRequestsTab = query.tab === "requests";
+
+  const [requests, supervisors, companies] = await Promise.all([
+    isRequestsTab ? getPartnershipRequests({ page: query.page }) : null,
+    isRequestsTab ? getSupervisors() : null,
+    isRequestsTab
+      ? null
+      : getCompanies({ page: query.page, filters: query.filters }),
+  ]);
+
+  const pagination = requests ?? companies;
+
+  return (
+    <>
+      <section className="overflow-hidden rounded-2xl bg-white shadow-sm">
+        <h2 className="px-6 pt-6 pb-5 text-lg font-bold text-[#101D3A]">
+          الشركات
+        </h2>
+
+        <CompaniesTabs activeTab={query.tab} counts={counts} />
+
+        {requests && supervisors ? (
+          // key remounts the table on page change so its local state resets
+          <PartnershipRequestsTable
+            key={requests.page}
+            requests={requests.items}
+            supervisors={supervisors}
+          />
+        ) : (
+          companies && (
+            <>
+              <CompaniesFilters filters={query.filters} />
+              <CompaniesTable companies={companies.items} />
+            </>
+          )
+        )}
+      </section>
+
+      {pagination && (
+        <CompaniesPagination
+          page={pagination.page}
+          pageCount={pagination.pageCount}
+          buildHref={(page) =>
+            buildCompaniesHref({
+              tab: query.tab,
+              page,
+              filters: query.filters,
+            })
+          }
+        />
+      )}
+    </>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/companies/components/companies-list/companies-pagination.tsx =====
+import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+type CompaniesPaginationProps = {
+  page: number;
+  pageCount: number;
+  buildHref: (page: number) => string;
+};
+
+/** 1 2 3 … 8 9 10 — first 3, last 3 and the neighbours of the current page. */
+function getPageItems(current: number, total: number) {
+  const pages = [
+    ...new Set(
+      [1, 2, 3, total - 2, total - 1, total, current - 1, current, current + 1]
+        .filter((p) => p >= 1 && p <= total),
+    ),
+  ].sort((a, b) => a - b);
+
+  const items: Array<number | "ellipsis"> = [];
+  pages.forEach((p, index) => {
+    if (index > 0 && p - pages[index - 1] > 1) items.push("ellipsis");
+    items.push(p);
+  });
+
+  return items;
+}
+
+const navButton =
+  "inline-flex h-10 items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-[#101D3A] transition-colors";
+
+export function CompaniesPagination({
+  page,
+  pageCount,
+  buildHref,
+}: CompaniesPaginationProps) {
+  if (pageCount <= 1) return null;
+
+  const hasPrevious = page > 1;
+  const hasNext = page < pageCount;
+
+  return (
+    <nav
+      aria-label="التنقل بين الصفحات"
+      className="flex items-center justify-between gap-3 px-2 pt-5"
+    >
+      {hasPrevious ? (
+        <Link href={buildHref(page - 1)} className={cn(navButton, "hover:bg-gray-50")}>
+          <ArrowRight size={16} />
+          السابق
+        </Link>
+      ) : (
+        <span aria-disabled="true" className={cn(navButton, "opacity-40")}>
+          <ArrowRight size={16} />
+          السابق
+        </span>
+      )}
+
+      <ul className="flex items-center gap-1">
+        {getPageItems(page, pageCount).map((item, index) =>
+          item === "ellipsis" ? (
+            <li key={`ellipsis-${index}`} className="px-3 text-sm text-gray-500">
+              ...
+            </li>
+          ) : (
+            <li key={item}>
+              <Link
+                href={buildHref(item)}
+                aria-current={item === page ? "page" : undefined}
+                className={cn(
+                  "flex size-10 items-center justify-center rounded-lg text-sm transition-colors",
+                  item === page
+                    ? "bg-amber-50 font-medium text-[#EEA820]"
+                    : "text-gray-600 hover:bg-gray-100",
+                )}
+              >
+                {item}
+              </Link>
+            </li>
+          ),
+        )}
+      </ul>
+
+      {hasNext ? (
+        <Link href={buildHref(page + 1)} className={cn(navButton, "hover:bg-gray-50")}>
+          التالي
+          <ArrowLeft size={16} />
+        </Link>
+      ) : (
+        <span aria-disabled="true" className={cn(navButton, "opacity-40")}>
+          التالي
+          <ArrowLeft size={16} />
+        </span>
+      )}
+    </nav>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/companies/components/companies-list/companies-table.tsx =====
+import type { Company } from "../../types/company.types";
+
+type CompaniesTableProps = {
+  companies: Company[];
+};
+
+const th = "px-4 py-3 text-start text-xs font-medium text-gray-600";
+const td = "px-4 py-5 text-sm text-[#101D3A]";
+
+export function CompaniesTable({ companies }: CompaniesTableProps) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[820px] border-collapse">
+        <thead className="bg-gray-100/70">
+          <tr>
+            <th className={`${th} ps-6`}>اسم الشركة</th>
+            <th className={th}>اسم صاحب الشركة</th>
+            <th className={th}>رقم الجوال</th>
+            <th className={th}>الايميل</th>
+            <th className={`${th} pe-6`}>السجل التجاري</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {companies.length === 0 && (
+            <tr>
+              <td colSpan={5} className="py-12 text-center text-sm text-gray-400">
+                لا توجد شركات مطابقة للبحث
+              </td>
+            </tr>
+          )}
+
+          {companies.map((company) => (
+            <tr
+              key={company.id}
+              className="border-b border-gray-100 last:border-b-0"
+            >
+              <td className={`${td} ps-6`}>{company.name}</td>
+              <td className={td}>{company.ownerName}</td>
+              <td className={td}>
+                <span dir="ltr">{company.phone}</span>
+              </td>
+              <td className={td}>
+                <span dir="ltr">{company.email}</span>
+              </td>
+              <td className={`${td} pe-6`}>
+                <span dir="ltr">{company.commercialRegisterNumber}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/companies/components/companies-list/companies-tabs.tsx =====
+import Link from "next/link";
+
+import { cn } from "@/lib/utils";
+
+import {
+  buildCompaniesHref,
+  type CompaniesTab,
+} from "../../utils/companies-search-params";
+
+type CompaniesTabsProps = {
+  activeTab: CompaniesTab;
+  counts: Record<CompaniesTab, number>;
+};
+
+// First item sits on the right in RTL, same as the Figma.
+const tabs: Array<{ key: CompaniesTab; label: string }> = [
+  { key: "companies", label: "قائمة الشركات" },
+  { key: "requests", label: "طلبات كن شريكا" },
+];
+
+export function CompaniesTabs({ activeTab, counts }: CompaniesTabsProps) {
+  return (
+    <nav
+      aria-label="أقسام الشركات"
+      className="flex gap-6 border-b border-gray-200 px-6"
+    >
+      {tabs.map(({ key, label }) => {
+        const isActive = key === activeTab;
+
+        return (
+          <Link
+            key={key}
+            href={buildCompaniesHref({ tab: key })}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              "-mb-px flex items-center gap-2 border-b-2 pb-3 text-sm transition-colors",
+              isActive
+                ? "border-[#EEA820] font-bold text-[#101D3A]"
+                : "border-transparent text-gray-500 hover:text-[#101D3A]",
+            )}
+          >
+            {label}
+            <span
+              className={cn(
+                "rounded-md px-1.5 py-0.5 text-[10px] font-medium leading-none",
+                isActive
+                  ? "bg-orange-50 text-brand-orange"
+                  : "bg-gray-100 text-gray-600",
+              )}
+            >
+              {counts[key]}
+            </span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/companies/components/partnership-requests/anchored-popover.tsx =====
+"use client";
+
+import { useEffect, useState, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
+
+import { cn } from "@/lib/utils";
+
+type AnchoredPopoverProps = {
+  anchorRef: RefObject<HTMLElement | null>;
+  open: boolean;
+  onClose: () => void;
+  /** Which edge of the trigger the popover lines up with (physical, not RTL-relative). */
+  align?: "left" | "right";
+  label: string;
+  className?: string;
+  children: ReactNode;
+};
+
+type Position = { top: number; left?: number; right?: number };
+
+/**
+ * Renders in a portal with fixed positioning so it is never clipped by the
+ * table's `overflow-x-auto` wrapper.
+ */
+export function AnchoredPopover({
+  anchorRef,
+  open,
+  onClose,
+  align = "right",
+  label,
+  className,
+  children,
+}: AnchoredPopoverProps) {
+  const [position, setPosition] = useState<Position | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const update = () => {
+      const rect = anchorRef.current?.getBoundingClientRect();
+      if (!rect) return;
+
+      const top = rect.bottom + 8;
+
+      setPosition(
+        align === "right"
+          ? { top, right: document.documentElement.clientWidth - rect.right }
+          : { top, left: Math.max(8, rect.left - 8) },
+      );
+    };
+
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+    };
+  }, [open, align, anchorRef]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
+  if (!open || !position) return null;
+
+  return createPortal(
+    <>
+      <div className="fixed inset-0 z-40" onClick={onClose} aria-hidden="true" />
+
+      <div
+        role="dialog"
+        aria-label={label}
+        dir="rtl"
+        style={position}
+        className={cn(
+          "fixed z-50 rounded-xl bg-white shadow-[0_8px_30px_rgba(16,29,58,0.16)]",
+          className,
+        )}
+      >
+        {children}
+      </div>
+    </>,
+    document.body,
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/companies/components/partnership-requests/partnership-request-actions.tsx =====
+"use client";
+
+import { useCallback, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { CircleCheck, CircleX, EllipsisVertical } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+import { updatePartnershipRequestStatus } from "../../services/partnership-admin.service";
+import { buildCompaniesHref } from "../../utils/companies-search-params";
+
+import { AnchoredPopover } from "./anchored-popover";
+
+import type { PartnershipRequestStatus } from "../../types/partnership-request.types";
+
+/* ---------- Row menu (قبول / رفض) ---------- */
+
+type PartnershipRequestMenuProps = {
+  status: PartnershipRequestStatus;
+  onAccept: () => void;
+  onReject: () => void;
+};
+
+export function PartnershipRequestMenu({
+  status,
+  onAccept,
+  onReject,
+}: PartnershipRequestMenuProps) {
+  const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+
+  // Only new requests can be decided on.
+  const canDecide = status === "new";
+
+  const run = (action: () => void) => {
+    close();
+    action();
+  };
+
+  return (
+    <>
+      <button
+        ref={anchorRef}
+        type="button"
+        aria-label="العمليات"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className="rounded-lg p-1.5 text-[#101D3A] transition-colors hover:bg-gray-100"
+      >
+        <EllipsisVertical size={20} />
+      </button>
+
+      <AnchoredPopover
+        anchorRef={anchorRef}
+        open={open}
+        onClose={close}
+        align="left"
+        label="العمليات"
+        className="w-50 overflow-hidden py-1"
+      >
+        <div role="menu">
+          <MenuItem
+            tone="success"
+            disabled={!canDecide}
+            onClick={() => run(onAccept)}
+            icon={<CircleCheck size={20} />}
+          >
+            قبول
+          </MenuItem>
+
+          <MenuItem
+            tone="danger"
+            disabled={!canDecide}
+            onClick={() => run(onReject)}
+            icon={<CircleX size={20} />}
+          >
+            رفض
+          </MenuItem>
+        </div>
+      </AnchoredPopover>
+    </>
+  );
+}
+
+function MenuItem({
+  tone,
+  disabled,
+  onClick,
+  icon,
+  children,
+}: {
+  tone: "success" | "danger";
+  disabled?: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(
+        "flex h-12 w-full items-center gap-3 px-5 text-sm transition-colors hover:bg-gray-50 disabled:pointer-events-none disabled:opacity-40",
+        tone === "success" ? "text-[#22A447]" : "text-[#F04438]",
+      )}
+    >
+      {icon}
+      {children}
+    </button>
+  );
+}
+
+/* ---------- Details page buttons (رفض / قبول) ---------- */
+
+export function PartnershipRequestDecisionButtons({
+  requestId,
+}: {
+  requestId: string;
+}) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  const decide = (status: "accepted" | "rejected") => {
+    startTransition(async () => {
+      const response = await updatePartnershipRequestStatus(requestId, status);
+
+      if (response.success) {
+        router.push(buildCompaniesHref({ tab: "requests" }));
+      }
+    });
+  };
+
+  const base =
+    "h-10 min-w-24 rounded-lg px-6 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50";
+
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        disabled={isPending}
+        onClick={() => decide("rejected")}
+        className={cn(base, "bg-[#FF4D5E]")}
+      >
+        رفض
+      </button>
+
+      <button
+        type="button"
+        disabled={isPending}
+        onClick={() => decide("accepted")}
+        className={cn(base, "bg-[#3DB54A]")}
+      >
+        قبول
+      </button>
+    </div>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/companies/components/partnership-requests/partnership-request-details.tsx =====
+import Image from "next/image";
+import {
+  Archive,
+  Building2,
+  CircleUser,
+  Download,
+  Eye,
+  FileText,
+  Hash,
+  IdCard,
+  Mail,
+  Paperclip,
+  Smartphone,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
+
+import { PartnershipRequestDecisionButtons } from "./partnership-request-actions";
+
+import type { PartnershipRequestDetails } from "../../types/partnership-request.types";
+
+type PartnershipRequestDetailsProps = {
+  request: PartnershipRequestDetails;
+};
+
+export function PartnershipRequestDetailsView({
+  request,
+}: PartnershipRequestDetailsProps) {
+  const { company, sender, attachments } = request;
+
+  return (
+    <div className="space-y-5">
+      {/* Title + decision buttons */}
+      <div className="flex items-center justify-between gap-4 rounded-xl bg-white px-6 py-4 shadow-sm">
+        <h2 className="text-base font-bold text-[#101D3A]">تفاصيل الطلب</h2>
+
+        {request.status === "new" && (
+          <PartnershipRequestDecisionButtons requestId={request.id} />
+        )}
+      </div>
+
+      {/* Company banner */}
+      <div className="flex h-40 items-center gap-5 rounded-xl bg-[linear-gradient(to_left,#0B2A45,#1E5073)] px-5">
+        <div className="relative flex size-30 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
+          {company.logo ? (
+            <Image
+              src={company.logo}
+              alt={company.name}
+              className="size-full object-contain p-5"
+            />
+          ) : (
+            <span className="text-4xl font-bold text-brand-navy">
+              {company.name.charAt(0)}
+            </span>
+          )}
+        </div>
+
+        <p className="text-xl font-bold text-white">{company.name}</p>
+      </div>
+
+      {/* Info (right) + attachments (left) */}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,390px)]">
+        <div className="space-y-5">
+          <InfoCard icon={Archive} title="معلومات الشركة">
+            <InfoField icon={Building2} label="اسم الشركة" value={company.name} />
+            <InfoField
+              icon={Hash}
+              label="السجل التجاري"
+              value={company.commercialRegisterNumber}
+              ltr
+            />
+            <InfoField
+              icon={Hash}
+              label="رقم رخصة فال للمزادات"
+              value={company.falLicenseNumber}
+              ltr
+            />
+            <InfoField
+              icon={Hash}
+              label="الرقم الضريبي"
+              value={company.taxNumber}
+              ltr
+            />
+          </InfoCard>
+
+          <InfoCard icon={UserRound} title="معلومات مرسل الطلب">
+            <InfoField icon={CircleUser} label="الاسم الكامل" value={sender.fullName} />
+            <InfoField
+              icon={IdCard}
+              label="رقم الهوية"
+              value={sender.identityNumber}
+              ltr
+            />
+            <InfoField
+              icon={Smartphone}
+              label="رقم الجوال"
+              value={sender.phone}
+              ltr
+            />
+            <InfoField
+              icon={Mail}
+              label="البريد الالكتروني"
+              value={sender.email}
+              ltr
+            />
+          </InfoCard>
+        </div>
+
+        <section className="self-start overflow-hidden rounded-xl border border-gray-200 bg-white">
+          <CardHeader icon={Paperclip} title="المرفقات" />
+
+          <ul className="space-y-3 p-5">
+            {attachments.map((file) => (
+              <li
+                key={file.id}
+                className="flex items-center gap-3 rounded-lg bg-gray-50 p-3"
+              >
+                <FileText size={32} className="shrink-0 text-brand-navy" />
+
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-[#101D3A]">
+                    {file.label}
+                  </p>
+                  <p className="mt-0.5 text-xs text-gray-400">{file.sizeLabel}</p>
+                </div>
+
+                <div className="flex items-center gap-4">
+                  <a
+                    href={file.url}
+                    download
+                    aria-label={`تحميل ${file.label}`}
+                    className="text-[#EEA820] transition-opacity hover:opacity-70"
+                  >
+                    <Download size={20} />
+                  </a>
+                  <a
+                    href={file.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`عرض ${file.label}`}
+                    className="text-brand-navy transition-opacity hover:opacity-70"
+                  >
+                    <Eye size={20} />
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Small building blocks ---------- */
+
+function CardHeader({ icon: Icon, title }: { icon: LucideIcon; title: string }) {
+  return (
+    <header className="flex items-center gap-3 border-b border-gray-200 px-5 py-4">
+      <span className="flex size-9 items-center justify-center rounded-full bg-gray-100 text-brand-navy">
+        <Icon size={16} />
+      </span>
+      <h3 className="text-sm font-bold text-[#101D3A]">{title}</h3>
+    </header>
+  );
+}
+
+function InfoCard({
+  icon,
+  title,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <CardHeader icon={icon} title={title} />
+      <div className="grid gap-x-8 gap-y-8 p-6 sm:grid-cols-2">{children}</div>
+    </section>
+  );
+}
+
+function InfoField({
+  icon: Icon,
+  label,
+  value,
+  ltr = false,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  /** numbers / emails read left-to-right but stay aligned to the start */
+  ltr?: boolean;
+}) {
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2 text-xs text-gray-400">
+        <Icon size={18} className="shrink-0 text-gray-500" />
+        {label}
+      </div>
+
+      <p
+        dir={ltr ? "ltr" : undefined}
+        className={`text-sm font-semibold text-brand-navy ${ltr ? "text-right" : ""}`}
+      >
+        {value}
+      </p>
+    </div>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/companies/components/partnership-requests/partnership-requests-table.tsx =====
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Check, X } from "lucide-react";
+
+import {
+  assignRequestSupervisor,
+  updatePartnershipRequestStatus,
+} from "../../services/partnership-admin.service";
+import { partnershipRequestHref } from "../../utils/companies-search-params";
+import {
+  formatRequestDate,
+  requestStatusConfig,
+} from "../../utils/partnership-format";
+
+import { PartnershipRequestMenu } from "./partnership-request-actions";
+import { SupervisorSelect } from "./supervisor-select";
+
+import type {
+  PartnershipRequest,
+  Supervisor,
+} from "../../types/partnership-request.types";
+
+type PartnershipRequestsTableProps = {
+  requests: PartnershipRequest[];
+  supervisors: Supervisor[];
+};
+
+const th = "px-4 py-3 text-start text-xs font-medium text-gray-500";
+const td = "px-4 py-3 text-sm text-[#101D3A]";
+
+export function PartnershipRequestsTable({
+  requests,
+  supervisors,
+}: PartnershipRequestsTableProps) {
+  const [rows, setRows] = useState(requests);
+
+  const patchRow = (id: string, changes: Partial<PartnershipRequest>) =>
+    setRows((prev) =>
+      prev.map((row) => (row.id === id ? { ...row, ...changes } : row)),
+    );
+
+  const handleStatus = async (id: string, status: "accepted" | "rejected") => {
+    const response = await updatePartnershipRequestStatus(id, status);
+    if (response.success) patchRow(id, { status });
+  };
+
+  const handleSupervisor = async (id: string, supervisorId: string) => {
+    patchRow(id, { supervisorId });
+    await assignRequestSupervisor(id, supervisorId);
+  };
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[960px] border-collapse">
+        <thead className="border-y border-gray-200 bg-gray-50">
+          <tr>
+            <th className={`${th} ps-6`}>اسم الشركة</th>
+            <th className={th}>اسم المرسل</th>
+            <th className={th}>المشرف على الطلب</th>
+            <th className={th}>تاريخ ارسال الطلب</th>
+            <th className={th}>حالة الطلب</th>
+            <th className={th}>مسجل في سومتك</th>
+            <th className={`${th} pe-6`}>العمليات</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {rows.length === 0 && (
+            <tr>
+              <td colSpan={7} className="py-12 text-center text-sm text-gray-400">
+                لا توجد طلبات شراكة حاليًا
+              </td>
+            </tr>
+          )}
+
+          {rows.map((row) => {
+            const status = requestStatusConfig[row.status];
+
+            return (
+              <tr key={row.id} className="border-b border-gray-100 last:border-b-0">
+                <td className={`${td} ps-6`}>
+                  <Link
+                    href={partnershipRequestHref(row.id)}
+                    className="font-medium text-[#1D8FE1] underline underline-offset-2 hover:opacity-80"
+                  >
+                    {row.companyName}
+                  </Link>
+                </td>
+
+                <td className={td}>{row.senderName}</td>
+
+                <td className={td}>
+                  <SupervisorSelect
+                    supervisors={supervisors}
+                    value={row.supervisorId}
+                    onChange={(supervisorId) =>
+                      handleSupervisor(row.id, supervisorId)
+                    }
+                  />
+                </td>
+
+                <td className={td}>
+                  <span dir="ltr">{formatRequestDate(row.submittedAt)}</span>
+                </td>
+
+                <td className={td}>
+                  <span
+                    className={`inline-flex items-center gap-2 ${status.textClass}`}
+                  >
+                    <span className={`size-2 rounded-full ${status.dotClass}`} />
+                    {status.label}
+                  </span>
+                </td>
+
+                <td className={td}>
+                  {row.registeredInSoumtech ? (
+                    <span className="inline-flex items-center gap-2 text-[#22A447]">
+                      <span className="flex size-4 items-center justify-center rounded-full bg-[#22A447] text-white">
+                        <Check size={11} strokeWidth={3} />
+                      </span>
+                      نعم
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-2 text-[#F04438]">
+                      <span className="flex size-4 items-center justify-center rounded-full bg-[#F04438] text-white">
+                        <X size={11} strokeWidth={3} />
+                      </span>
+                      لا
+                    </span>
+                  )}
+                </td>
+
+                <td className={`${td} pe-6`}>
+                  <PartnershipRequestMenu
+                    status={row.status}
+                    onAccept={() => handleStatus(row.id, "accepted")}
+                    onReject={() => handleStatus(row.id, "rejected")}
+                  />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/companies/components/partnership-requests/supervisor-select.tsx =====
+"use client";
+
+import { useCallback, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { Check, ChevronDown, Search } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+import { AnchoredPopover } from "./anchored-popover";
+
+import type { Supervisor } from "../../types/partnership-request.types";
+
+type SupervisorSelectProps = {
+  supervisors: Supervisor[];
+  value: string | null;
+  onChange: (supervisorId: string) => void;
+};
+
+export function SupervisorSelect({
+  supervisors,
+  value,
+  onChange,
+}: SupervisorSelectProps) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const anchorRef = useRef<HTMLButtonElement>(null);
+
+  const selected = supervisors.find((supervisor) => supervisor.id === value);
+
+  const filtered = useMemo(() => {
+    const term = query.trim();
+    return term
+      ? supervisors.filter((supervisor) => supervisor.name.includes(term))
+      : supervisors;
+  }, [supervisors, query]);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    setQuery("");
+  }, []);
+
+  return (
+    <>
+      <button
+        ref={anchorRef}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className="flex h-10 w-36 items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm transition-colors hover:border-gray-300"
+      >
+        <span
+          className={cn(
+            "flex-1 truncate text-start",
+            selected ? "text-[#101D3A]" : "text-gray-400",
+          )}
+        >
+          {selected?.name ?? "اختر"}
+        </span>
+        <ChevronDown size={14} className="shrink-0 text-gray-400" />
+      </button>
+
+      <AnchoredPopover
+        anchorRef={anchorRef}
+        open={open}
+        onClose={close}
+        align="right"
+        label="المشرف على الطلب"
+        className="w-[310px] p-4"
+      >
+        <p className="border-b border-gray-200 pb-3 text-xs text-gray-600">
+          المشرف على الطلب
+        </p>
+
+        <label className="mt-3 flex h-11 items-center gap-2 rounded-lg border border-gray-200 px-3 focus-within:border-[#EEA820]">
+          <Search size={18} className="shrink-0 text-[#EEA820]" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="ابحث عن شخص"
+            className="w-full min-w-0 bg-transparent text-xs outline-none placeholder:text-gray-400"
+          />
+        </label>
+
+        <ul
+          role="listbox"
+          className="mt-3 max-h-56 space-y-1 overflow-y-auto"
+        >
+          {filtered.length === 0 && (
+            <li className="py-4 text-center text-xs text-gray-400">
+              لا توجد نتائج
+            </li>
+          )}
+
+          {filtered.map((supervisor) => {
+            const isSelected = supervisor.id === value;
+
+            return (
+              <li key={supervisor.id}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => {
+                    onChange(supervisor.id);
+                    close();
+                  }}
+                  className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-gray-50"
+                >
+                  <Image
+                    src={supervisor.avatar}
+                    alt=""
+                    width={36}
+                    height={36}
+                    className="size-9 shrink-0 rounded-full object-cover"
+                  />
+                  <span className="text-sm font-medium text-[#101D3A]">
+                    {supervisor.name}
+                  </span>
+                  {isSelected && (
+                    <Check size={18} className="ms-auto text-[#22A447]" />
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </AnchoredPopover>
+    </>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/companies/data/partnership.mock.ts =====
+import partnerLogo from "@/assets/images/partners/partner-1.png";
+import profile1 from "@/assets/images/profile/profile-1.png";
+import profile2 from "@/assets/images/profile/profile-2.png";
+import profile3 from "@/assets/images/profile/profile-3.png";
+import profile4 from "@/assets/images/profile/profile-4.png";
+import profile5 from "@/assets/images/profile/profile-5.png";
+import profile6 from "@/assets/images/profile/profile-6.png";
+
+import type { Company } from "../types/company.types";
+import type {
+  PartnershipRequestDetails,
+  PartnershipRequestStatus,
+  Supervisor,
+} from "../types/partnership-request.types";
+
+const TOTAL_ROWS = 90; // 10 pages x 9 rows, like the Figma pagination
+
+export const supervisorsMock: Supervisor[] = [
+  { id: "sup-1", name: "يوسف النمري", avatar: profile1 },
+  { id: "sup-2", name: "رامي جمال", avatar: profile2 },
+  { id: "sup-3", name: "إيهاب محمد", avatar: profile3 },
+  { id: "sup-4", name: "جميل عواد", avatar: profile4 },
+  { id: "sup-5", name: "حسين عون", avatar: profile5 },
+  { id: "sup-6", name: "يوسف محمد", avatar: profile6 },
+];
+
+const companyNames = [
+  "شركة الاخلاص",
+  "شركة أدير العقارية",
+  "شركة النخبة للمزادات",
+  "شركة الرياض للتجارة",
+  "شركة البناء المتقدم",
+  "شركة الأفق العقارية",
+];
+
+const ownerNames = [
+  "محمد حاتم علي",
+  "أحمد سالم",
+  "خالد العتيبي",
+  "سارة القحطاني",
+  "فهد الدوسري",
+  "نورة الشمري",
+];
+
+const pad = (value: number, length: number) =>
+  String(value).padStart(length, "0");
+
+export const companiesMock: Company[] = Array.from(
+  { length: TOTAL_ROWS },
+  (_, i) => ({
+    id: `company-${i + 1}`,
+    name: companyNames[i % companyNames.length],
+    ownerName: ownerNames[i % ownerNames.length],
+    phone: `+9665${pad(10000000 + i * 7351, 8)}`,
+    email: `omar${i + 1}@gmail.com`,
+    commercialRegisterNumber: `2025733${pad(i, 4)}`,
+  }),
+);
+
+/** Same status / supervisor / "registered" mix as the Figma rows. */
+const requestPattern: Array<{
+  status: PartnershipRequestStatus;
+  supervisorId: string | null;
+  registeredInSoumtech: boolean;
+}> = [
+  { status: "new", supervisorId: null, registeredInSoumtech: true },
+  { status: "accepted", supervisorId: "sup-6", registeredInSoumtech: false },
+  { status: "rejected", supervisorId: null, registeredInSoumtech: true },
+  { status: "accepted", supervisorId: null, registeredInSoumtech: false },
+  { status: "new", supervisorId: null, registeredInSoumtech: true },
+  { status: "accepted", supervisorId: "sup-6", registeredInSoumtech: false },
+  { status: "new", supervisorId: null, registeredInSoumtech: false },
+  { status: "rejected", supervisorId: "sup-6", registeredInSoumtech: true },
+  { status: "rejected", supervisorId: "sup-6", registeredInSoumtech: true },
+];
+
+export const partnershipRequestsMock: PartnershipRequestDetails[] =
+  Array.from({ length: TOTAL_ROWS }, (_, i) => {
+    const pattern = requestPattern[i % requestPattern.length];
+    const companyName = companyNames[i % companyNames.length];
+    const senderName = ownerNames[i % ownerNames.length];
+
+    return {
+      id: String(i + 1),
+      companyName,
+      senderName,
+      submittedAt: "2024-11-13",
+      ...pattern,
+      company: {
+        name: companyName,
+        logo: partnerLogo,
+        commercialRegisterNumber: `2025733${pad(i, 4)}`,
+        taxNumber: `3${pad(634634634643 + i, 14)}`,
+        falLicenseNumber: `42000000${pad(i, 2)}`,
+      },
+      sender: {
+        fullName: senderName,
+        identityNumber: `1${pad(241242352 + i, 10)}`,
+        phone: `05${pad(23423423 + i, 8)}`,
+        email: `contact${i + 1}@company.com`,
+      },
+      attachments: [
+        { id: "cr", label: "صورة السجل التجاري", sizeLabel: "1.6 Mb", url: "#" },
+        { id: "tax", label: "الشهادة الضريبية", sizeLabel: "1.6 Mb", url: "#" },
+        { id: "logo", label: "شعار الشركة", sizeLabel: "1.6 Mb", url: "#" },
+      ],
+    };
+  });
+
+// ===== src/features/protected/dashboard/admin-panel/companies/services/partnership-admin.service.ts =====
+import {
+  companiesMock,
+  partnershipRequestsMock,
+  supervisorsMock,
+} from "../data/partnership.mock";
+
+import type {
+  CompaniesFilters,
+  Company,
+  PaginatedResult,
+} from "../types/company.types";
+import type {
+  PartnershipRequest,
+  PartnershipRequestDetails,
+  Supervisor,
+} from "../types/partnership-request.types";
+
+// Mock service - سيتم استبداله بالـ Backend API لاحقًا (نفس الـ signatures).
+
+const PAGE_SIZE = 9;
+
+function paginate<T>(items: T[], page: number): PaginatedResult<T> {
+  const pageCount = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const current = Math.min(Math.max(1, page), pageCount);
+
+  return {
+    items: items.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE),
+    page: current,
+    pageCount,
+    total: items.length,
+  };
+}
+
+/* ---------- Reads ---------- */
+
+export async function getCompaniesTabCounts() {
+  return {
+    companies: companiesMock.length,
+    requests: partnershipRequestsMock.length,
+  };
+}
+
+export async function getCompanies({
+  page,
+  filters,
+}: {
+  page: number;
+  filters: CompaniesFilters;
+}): Promise<PaginatedResult<Company>> {
+  const matches = (value: string, term: string) =>
+    !term || value.toLowerCase().includes(term.toLowerCase());
+
+  const filtered = companiesMock.filter(
+    (company) =>
+      matches(company.name, filters.name) &&
+      matches(company.phone, filters.phone) &&
+      matches(company.email, filters.email) &&
+      matches(company.commercialRegisterNumber, filters.commercialRegister),
+  );
+
+  return paginate(filtered, page);
+}
+
+export async function getPartnershipRequests({
+  page,
+}: {
+  page: number;
+}): Promise<PaginatedResult<PartnershipRequest>> {
+  // The list only needs the row fields, not the full details.
+  const rows: PartnershipRequest[] = partnershipRequestsMock.map(
+    ({
+      id,
+      companyName,
+      senderName,
+      supervisorId,
+      submittedAt,
+      status,
+      registeredInSoumtech,
+    }) => ({
+      id,
+      companyName,
+      senderName,
+      supervisorId,
+      submittedAt,
+      status,
+      registeredInSoumtech,
+    }),
+  );
+
+  return paginate(rows, page);
+}
+
+export async function getPartnershipRequestById(
+  id: string,
+): Promise<PartnershipRequestDetails | null> {
+  return partnershipRequestsMock.find((request) => request.id === id) ?? null;
+}
+
+export async function getSupervisors(): Promise<Supervisor[]> {
+  return supervisorsMock;
+}
+
+/* ---------- Writes ---------- */
+
+type MutationResponse = { success: boolean };
+
+export async function updatePartnershipRequestStatus(
+  id: string,
+  status: "accepted" | "rejected",
+): Promise<MutationResponse> {
+  console.log("Update partnership request status:", { id, status });
+  return { success: true };
+}
+
+export async function assignRequestSupervisor(
+  id: string,
+  supervisorId: string,
+): Promise<MutationResponse> {
+  console.log("Assign supervisor:", { id, supervisorId });
+  return { success: true };
+}
+
+// ===== src/features/protected/dashboard/admin-panel/companies/types/company.types.ts =====
+export type Company = {
+  id: string;
+  name: string;
+  ownerName: string;
+  phone: string;
+  email: string;
+  commercialRegisterNumber: string;
+};
+
+export type CompaniesFilters = {
+  name: string;
+  phone: string;
+  email: string;
+  commercialRegister: string;
+};
+
+export type PaginatedResult<T> = {
+  items: T[];
+  page: number;
+  pageCount: number;
+  total: number;
+};
+
+// ===== src/features/protected/dashboard/admin-panel/companies/types/partnership-request.types.ts =====
+import type { StaticImageData } from "next/image";
+
+/** "rejected" is shown as "ملغي" in the UI (same as the Figma design). */
+export type PartnershipRequestStatus = "new" | "accepted" | "rejected";
+
+export type Supervisor = {
+  id: string;
+  name: string;
+  avatar: StaticImageData;
+};
+
+/** A row in the "طلبات كن شريكا" table. */
+export type PartnershipRequest = {
+  id: string;
+  companyName: string;
+  senderName: string;
+  supervisorId: string | null;
+  /** ISO date (YYYY-MM-DD) */
+  submittedAt: string;
+  status: PartnershipRequestStatus;
+  registeredInSoumtech: boolean;
+};
+
+export type PartnershipAttachment = {
+  id: string;
+  label: string;
+  sizeLabel: string;
+  /** TODO: real file URL from the backend */
+  url: string;
+};
+
+/** Everything shown on the request details page. */
+export type PartnershipRequestDetails = PartnershipRequest & {
+  company: {
+    name: string;
+    logo?: StaticImageData;
+    commercialRegisterNumber: string;
+    taxNumber: string;
+    falLicenseNumber: string;
+  };
+  sender: {
+    fullName: string;
+    identityNumber: string;
+    phone: string;
+    email: string;
+  };
+  attachments: PartnershipAttachment[];
+};
+
+// ===== src/features/protected/dashboard/admin-panel/companies/utils/companies-search-params.ts =====
+import type { CompaniesFilters } from "../types/company.types";
+
+export const COMPANIES_BASE_PATH = "/admin-portal/companies";
+
+export type CompaniesTab = "companies" | "requests";
+
+export type RawSearchParams = Record<string, string | string[] | undefined>;
+
+export type CompaniesQuery = {
+  tab: CompaniesTab;
+  page: number;
+  filters: CompaniesFilters;
+};
+
+const first = (value: string | string[] | undefined) =>
+  Array.isArray(value) ? value[0] : value;
+
+export function parseCompaniesSearchParams(
+  raw: RawSearchParams,
+): CompaniesQuery {
+  const page = Number.parseInt(first(raw.page) ?? "1", 10);
+
+  return {
+    tab: first(raw.tab) === "requests" ? "requests" : "companies",
+    page: Number.isFinite(page) && page > 0 ? page : 1,
+    filters: {
+      name: (first(raw.name) ?? "").trim(),
+      phone: (first(raw.phone) ?? "").trim(),
+      email: (first(raw.email) ?? "").trim(),
+      commercialRegister: (first(raw.cr) ?? "").trim(),
+    },
+  };
+}
+
+type HrefInput = {
+  tab?: CompaniesTab;
+  page?: number;
+  filters?: Partial<CompaniesFilters>;
+};
+
+export function buildCompaniesHref({
+  tab = "companies",
+  page = 1,
+  filters = {},
+}: HrefInput = {}) {
+  const params = new URLSearchParams({ tab });
+
+  if (page > 1) params.set("page", String(page));
+  if (filters.name) params.set("name", filters.name);
+  if (filters.phone) params.set("phone", filters.phone);
+  if (filters.email) params.set("email", filters.email);
+  if (filters.commercialRegister) params.set("cr", filters.commercialRegister);
+
+  return `${COMPANIES_BASE_PATH}?${params.toString()}`;
+}
+
+export function partnershipRequestHref(id: string) {
+  return `${COMPANIES_BASE_PATH}/requests/${id}`;
+}
+
+// ===== src/features/protected/dashboard/admin-panel/companies/utils/partnership-format.ts =====
+import type { PartnershipRequestStatus } from "../types/partnership-request.types";
+
+export const requestStatusConfig: Record<
+  PartnershipRequestStatus,
+  { label: string; textClass: string; dotClass: string }
+> = {
+  new: { label: "جديد", textClass: "text-[#1D8FE1]", dotClass: "bg-[#1D8FE1]" },
+  accepted: {
+    label: "مقبول",
+    textClass: "text-[#22A447]",
+    dotClass: "bg-[#22A447]",
+  },
+  rejected: {
+    label: "ملغي",
+    textClass: "text-[#F04438]",
+    dotClass: "bg-[#F04438]",
+  },
+};
+
+/** 2024-11-13 -> 13/11/2024 (UTC so server and client always agree) */
+export function formatRequestDate(isoDate: string) {
+  return new Date(isoDate).toLocaleDateString("en-GB", { timeZone: "UTC" });
+}
+
+// ===== src/features/protected/dashboard/admin-panel/financial-data/components/financial-data-page.tsx =====
+import { DashboardPagination } from "@/features/protected/dashboard/shared/components/dashboard-pagination";
+
+import {
+  getFinancialSummary,
+  getUsersFinancials,
+} from "../services/financial-data-admin.service";
+import {
+  buildFinancialDataHref,
+  parseFinancialDataSearchParams,
+  type RawSearchParams,
+} from "../utils/financial-data-search-params";
+
+import { FinancialFilters } from "./financial-filters";
+import { FinancialSummary } from "./financial-summary";
+import { UsersFinancialTable } from "./users-financial-table";
+import { UsersFinancialToolbar } from "./users-financial-toolbar";
+
+type FinancialDataPageProps = {
+  searchParams: RawSearchParams;
+};
+
+export async function FinancialDataPage({
+  searchParams,
+}: FinancialDataPageProps) {
+  const query = parseFinancialDataSearchParams(searchParams);
+
+  const [summary, users] = await Promise.all([
+    getFinancialSummary(),
+    getUsersFinancials(query),
+  ]);
+
+  return (
+    <div className="space-y-6">
+      {/* Banner + filters card (the card overlaps the bottom of the banner) */}
+      <div>
+        <FinancialSummary summary={summary} />
+        <FinancialFilters filters={query.filters} />
+      </div>
+
+      <section className="overflow-hidden rounded-2xl bg-white shadow-sm">
+        <UsersFinancialToolbar total={users.total} filters={query.filters} />
+
+        <UsersFinancialTable users={users.items} />
+
+        <DashboardPagination
+          page={users.page}
+          pageCount={users.pageCount}
+          buildHref={(page) =>
+            buildFinancialDataHref({ page, filters: query.filters })
+          }
+          className="border-t border-gray-200 px-6 py-4"
+        />
+      </section>
+    </div>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/financial-data/components/financial-filters.tsx =====
+import { Mail, Phone, UserRound } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+import { FINANCIAL_DATA_BASE_PATH } from "../utils/financial-data-search-params";
+
+import { PeriodField } from "./period-field";
+
+import type { FinancialFilters as FinancialFiltersData } from "../types/financial-data.types";
+
+type FinancialFiltersProps = {
+  filters: FinancialFiltersData;
+};
+
+// First item sits on the right in RTL, same as the Figma.
+const textFields = [
+  { name: "name", placeholder: "الاسم", icon: UserRound },
+  { name: "email", placeholder: "البريد الالكتروني", icon: Mail },
+  { name: "phone", placeholder: "رقم الجوال", icon: Phone },
+] as const;
+
+/**
+ * Plain GET form: submitting it puts the filters in the URL, so the server
+ * component re-renders with the filtered list (and pagination keeps them).
+ * The negative top margin makes the card overlap the banner above it.
+ */
+export function FinancialFilters({ filters }: FinancialFiltersProps) {
+  return (
+    <form
+      key={JSON.stringify(filters)}
+      method="get"
+      action={FINANCIAL_DATA_BASE_PATH}
+      role="search"
+      className="relative z-10 mx-4 -mt-10 flex flex-wrap items-center gap-y-2 rounded-2xl bg-white p-3 shadow-[0_4px_20px_rgba(16,29,58,0.08)] ring-1 ring-gray-100 sm:mx-6"
+    >
+      {textFields.map(({ name, placeholder, icon: Icon }, index) => (
+        <label
+          key={name}
+          className={cn(
+            "flex min-h-12 min-w-44 flex-1 items-center gap-2 border-gray-200 px-4",
+            index > 0 && "md:border-s",
+          )}
+        >
+          <Icon size={20} className="shrink-0 text-[#EEA820]" />
+          <input
+            name={name}
+            defaultValue={filters[name]}
+            placeholder={placeholder}
+            className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-gray-400"
+          />
+        </label>
+      ))}
+
+      <PeriodField from={filters.from} to={filters.to} />
+
+      <button
+        type="submit"
+        className="h-12 w-full rounded-lg bg-[#EEA820] px-8 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:w-auto sm:min-w-32"
+      >
+        بحث
+      </button>
+    </form>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/financial-data/components/financial-summary.tsx =====
+import Image from "next/image";
+import salaryPng from "@/assets/icons/dashboard-icons/salary.png";
+
+import { cn } from "@/lib/utils";
+
+import { formatMoney } from "../utils/financial-format";
+
+import type { FinancialSummary as FinancialSummaryData } from "../types/financial-data.types";
+
+type FinancialSummaryProps = {
+  summary: FinancialSummaryData;
+};
+
+// First item sits on the right in RTL, same as the Figma.
+const stats: Array<{ field: keyof FinancialSummaryData; label: string }> = [
+  { field: "walletsTotal", label: "المبالغ في محافظ العملاء" },
+  { field: "pendingInAuctionsTotal", label: "المبالغ المعلقة في المزادات" },
+  { field: "unprocessedWithdrawalsTotal", label: "طلبات السحب الغير معالجة" },
+];
+
+/** Bottom padding is large on purpose: the filters card overlaps it. */
+export function FinancialSummary({ summary }: FinancialSummaryProps) {
+  return (
+    <section
+      aria-label="ملخص البيانات المالية"
+      className="relative overflow-hidden rounded-2xl bg-[linear-gradient(to_left,#0B2A45,#1E5073)] px-6 pt-10 pb-20"
+    >
+      {/* <CircleDollarSign
+        aria-hidden="true"
+        size={150}
+        strokeWidth={1.2}
+        className="absolute -right-6 top-4 text-white/10"
+      /> */}
+
+      {/* <SalaryIcon
+     aria-hidden="true"
+     className="pointer-events-none absolute -right-6 top-4 h-[150px] w-[150px] text-white/10"
+        /> */}
+
+<Image
+  src={salaryPng}
+  alt=""
+  aria-hidden="true"
+  width={150}
+  height={150}
+  className="pointer-events-none absolute -right-4 top-4 h-[150px] w-auto"
+/>
+
+      <dl className="relative flex flex-wrap items-center gap-y-6">
+        {stats.map(({ field, label }, index) => (
+          <div
+            key={field}
+            className={cn(
+              "min-w-48 flex-1 px-6 text-center",
+              index > 0 && "border-s border-white/20",
+            )}
+          >
+            <dt className="text-sm text-white/80">{label}</dt>
+
+            <dd className="mt-3 flex items-baseline justify-center gap-2 text-white">
+              <span dir="ltr" className="text-2xl font-bold">
+                {formatMoney(summary[field])}
+              </span>
+              <span className="text-xl font-bold">ر.س</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/financial-data/components/period-field.tsx =====
+"use client";
+
+import { useCallback, useRef, useState } from "react";
+import { CalendarDays } from "lucide-react";
+
+import { AnchoredPopover } from "@/features/protected/dashboard/shared/components/anchored-popover";
+import { cn } from "@/lib/utils";
+
+type PeriodFieldProps = {
+  from: string;
+  to: string;
+};
+
+/**
+ * "الفترة الزمنية" filter. The two dates live in hidden inputs inside the
+ * form (the popover itself is rendered in a portal, outside the <form>).
+ */
+export function PeriodField({ from: initialFrom, to: initialTo }: PeriodFieldProps) {
+  const [from, setFrom] = useState(initialFrom);
+  const [to, setTo] = useState(initialTo);
+  const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLButtonElement>(null);
+
+  const close = useCallback(() => setOpen(false), []);
+
+  const hasValue = Boolean(from || to);
+  const label = hasValue ? `${from || "…"} → ${to || "…"}` : "الفترة الزمنية";
+
+  return (
+    <>
+      <input type="hidden" name="from" value={from} />
+      <input type="hidden" name="to" value={to} />
+
+      <button
+        ref={anchorRef}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className="flex min-h-12 min-w-44 flex-1 items-center gap-2 border-gray-200 px-4 text-start md:border-s"
+      >
+        <CalendarDays size={20} className="shrink-0 text-[#EEA820]" />
+        <span
+          dir="ltr"
+          className={cn(
+            "truncate text-sm",
+            hasValue ? "text-[#101D3A]" : "text-gray-400",
+          )}
+        >
+          {label}
+        </span>
+      </button>
+
+      <AnchoredPopover
+        anchorRef={anchorRef}
+        open={open}
+        onClose={close}
+        align="right"
+        label="الفترة الزمنية"
+        className="w-72 p-4"
+      >
+        <div className="space-y-3">
+          <label className="block text-xs text-gray-600">
+            من تاريخ
+            <input
+              type="date"
+              value={from}
+              max={to || undefined}
+              onChange={(event) => setFrom(event.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-[#EEA820]"
+            />
+          </label>
+
+          <label className="block text-xs text-gray-600">
+            إلى تاريخ
+            <input
+              type="date"
+              value={to}
+              min={from || undefined}
+              onChange={(event) => setTo(event.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-[#EEA820]"
+            />
+          </label>
+
+          <div className="flex items-center justify-between pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setFrom("");
+                setTo("");
+              }}
+              className="text-xs text-gray-500 hover:underline"
+            >
+              مسح
+            </button>
+
+            <button
+              type="button"
+              onClick={close}
+              className="h-9 rounded-lg bg-[#EEA820] px-5 text-xs font-medium text-white transition-opacity hover:opacity-90"
+            >
+              تم
+            </button>
+          </div>
+        </div>
+      </AnchoredPopover>
+    </>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/financial-data/components/users-financial-table.tsx =====
+"use client";
+
+import { ExportButtons } from "@/features/protected/dashboard/shared/components/export-buttons";
+
+import { exportUserFinancials } from "../services/financial-data-admin.service";
+import { formatAmount } from "../utils/financial-format";
+
+import type { UserFinancials } from "../types/financial-data.types";
+
+type UsersFinancialTableProps = {
+  users: UserFinancials[];
+};
+
+const th = "px-4 py-3 text-start text-xs font-medium text-gray-600";
+const td = "px-4 py-5 text-sm text-[#101D3A]";
+
+export function UsersFinancialTable({ users }: UsersFinancialTableProps) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[760px] border-collapse">
+        <thead className="bg-gray-100/70">
+          <tr>
+            <th className={`${th} ps-6`}>اسم الحساب</th>
+            <th className={th}>الرصيد</th>
+            <th className={th}>المبالغ المعلقة</th>
+            <th className={th}>المبالغ المسحوبة</th>
+            <th className={`${th} pe-6`}>تصدير</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {users.length === 0 && (
+            <tr>
+              <td colSpan={5} className="py-12 text-center text-sm text-gray-400">
+                لا توجد نتائج مطابقة للبحث
+              </td>
+            </tr>
+          )}
+
+          {users.map((user) => (
+            <tr key={user.id} className="border-b border-gray-100 last:border-b-0">
+              <td className={`${td} ps-6`}>{user.accountName}</td>
+              <td className={td}>
+                <span dir="ltr">{formatAmount(user.balance)}</span>
+              </td>
+              <td className={td}>
+                <span dir="ltr">{formatAmount(user.pendingAmount)}</span>
+              </td>
+              <td className={td}>
+                <span dir="ltr">{formatAmount(user.withdrawnAmount)}</span>
+              </td>
+              <td className={`${td} pe-6`}>
+                <ExportButtons
+                  size="sm"
+                  onExport={(format) => exportUserFinancials(user.id, format)}
+                />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/financial-data/components/users-financial-toolbar.tsx =====
+"use client";
+
+import { ExportButtons } from "@/features/protected/dashboard/shared/components/export-buttons";
+
+import { exportFinancialData } from "../services/financial-data-admin.service";
+
+import type { FinancialFilters } from "../types/financial-data.types";
+
+type UsersFinancialToolbarProps = {
+  total: number;
+  /** current filters, so the export matches what is on screen */
+  filters: FinancialFilters;
+};
+
+export function UsersFinancialToolbar({
+  total,
+  filters,
+}: UsersFinancialToolbarProps) {
+  return (
+    <div className="flex items-center justify-between gap-4 px-6 py-5">
+      <h2 className="text-lg font-bold text-[#101D3A]">
+        المستخدمين{" "}
+        <span className="text-[#E5482D]">({total.toLocaleString("en-US")})</span>
+      </h2>
+
+      <ExportButtons onExport={(format) => exportFinancialData(format, filters)} />
+    </div>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/financial-data/data/financial-data.mock.ts =====
+import type {
+  FinancialSummary,
+  UserFinancials,
+} from "../types/financial-data.types";
+
+const TOTAL_USERS = 230; // same count as the Figma "المستخدمين (230)"
+
+export const financialSummaryMock: FinancialSummary = {
+  walletsTotal: 4623240,
+  pendingInAuctionsTotal: 9361575,
+  unprocessedWithdrawalsTotal: 3825822,
+};
+
+const accountNames = ["Abdularhman", "omar", "asmaa", "mohamed"];
+
+export const userFinancialsMock: UserFinancials[] = Array.from(
+  { length: TOTAL_USERS },
+  (_, i) => {
+    const accountName = accountNames[i % accountNames.length];
+
+    return {
+      id: String(i + 1),
+      accountName,
+      email: `${accountName.toLowerCase()}${i + 1}@gmail.com`,
+      phone: `+9665${String(10000000 + i * 7351).padStart(8, "0")}`,
+      balance: 4500,
+      pendingAmount: 4500,
+      withdrawnAmount: 4500,
+    };
+  },
+);
+
+// ===== src/features/protected/dashboard/admin-panel/financial-data/services/financial-data-admin.service.ts =====
+import {
+  financialSummaryMock,
+  userFinancialsMock,
+} from "../data/financial-data.mock";
+
+import type { ExportFormat } from "../../../shared/types/export.types";
+import type { PaginatedResult } from "../../../shared/types/pagination.types";
+import type {
+  FinancialFilters,
+  FinancialSummary,
+  UserFinancials,
+} from "../types/financial-data.types";
+import type { FinancialDataQuery } from "../utils/financial-data-search-params";
+
+// Mock service - سيتم استبداله بالـ Backend API لاحقًا (نفس الـ signatures).
+
+const PAGE_SIZE = 10;
+
+/* ---------- Reads ---------- */
+
+export async function getFinancialSummary(): Promise<FinancialSummary> {
+  return financialSummaryMock;
+}
+
+export async function getUsersFinancials({
+  page,
+  filters,
+}: FinancialDataQuery): Promise<PaginatedResult<UserFinancials>> {
+  const matches = (value: string, term: string) =>
+    !term || value.toLowerCase().includes(term.toLowerCase());
+
+  // NOTE: the period (filters.from / filters.to) is not applied by the mock -
+  // the real API should limit the amounts to that period.
+  const filtered = userFinancialsMock.filter(
+    (user) =>
+      matches(user.accountName, filters.name) &&
+      matches(user.email, filters.email) &&
+      matches(user.phone, filters.phone),
+  );
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = Math.min(Math.max(1, page), pageCount);
+
+  return {
+    items: filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE),
+    page: current,
+    pageCount,
+    total: filtered.length,
+  };
+}
+
+/* ---------- Exports ---------- */
+
+export async function exportFinancialData(
+  format: ExportFormat,
+  filters: FinancialFilters,
+): Promise<void> {
+  // TODO: replace with the real export endpoint (download the file)
+  console.log("Export financial data:", { format, filters });
+}
+
+export async function exportUserFinancials(
+  userId: string,
+  format: ExportFormat,
+): Promise<void> {
+  // TODO: replace with the real export endpoint (download the file)
+  console.log("Export user financials:", { userId, format });
+}
+
+// ===== src/features/protected/dashboard/admin-panel/financial-data/types/financial-data.types.ts =====
+/** Totals shown in the dark banner at the top of the page. */
+export type FinancialSummary = {
+  /** المبالغ في محافظ العملاء */
+  walletsTotal: number;
+  /** المبالغ المعلقة في المزادات */
+  pendingInAuctionsTotal: number;
+  /** طلبات السحب الغير معالجة */
+  unprocessedWithdrawalsTotal: number;
+};
+
+/** A row in the "المستخدمين" table. */
+export type UserFinancials = {
+  id: string;
+  accountName: string;
+  email: string;
+  phone: string;
+  /** الرصيد */
+  balance: number;
+  /** المبالغ المعلقة */
+  pendingAmount: number;
+  /** المبالغ المسحوبة */
+  withdrawnAmount: number;
+};
+
+export type FinancialFilters = {
+  name: string;
+  email: string;
+  phone: string;
+  /** YYYY-MM-DD, empty = no lower bound */
+  from: string;
+  /** YYYY-MM-DD, empty = no upper bound */
+  to: string;
+};
+
+// ===== src/features/protected/dashboard/admin-panel/financial-data/utils/financial-data-search-params.ts =====
+import type { FinancialFilters } from "../types/financial-data.types";
+
+export const FINANCIAL_DATA_BASE_PATH = "/admin-portal/financial-data";
+
+export type RawSearchParams = Record<string, string | string[] | undefined>;
+
+export type FinancialDataQuery = {
+  page: number;
+  filters: FinancialFilters;
+};
+
+const first = (value: string | string[] | undefined) =>
+  Array.isArray(value) ? value[0] : value;
+
+const isIsoDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+export function parseFinancialDataSearchParams(
+  raw: RawSearchParams,
+): FinancialDataQuery {
+  const page = Number.parseInt(first(raw.page) ?? "1", 10);
+  const from = (first(raw.from) ?? "").trim();
+  const to = (first(raw.to) ?? "").trim();
+
+  return {
+    page: Number.isFinite(page) && page > 0 ? page : 1,
+    filters: {
+      name: (first(raw.name) ?? "").trim(),
+      email: (first(raw.email) ?? "").trim(),
+      phone: (first(raw.phone) ?? "").trim(),
+      from: isIsoDate(from) ? from : "",
+      to: isIsoDate(to) ? to : "",
+    },
+  };
+}
+
+export function buildFinancialDataHref({
+  page = 1,
+  filters,
+}: {
+  page?: number;
+  filters?: Partial<FinancialFilters>;
+} = {}) {
+  const params = new URLSearchParams();
+
+  if (page > 1) params.set("page", String(page));
+
+  (["name", "email", "phone", "from", "to"] as const).forEach((key) => {
+    const value = filters?.[key];
+    if (value) params.set(key, value);
+  });
+
+  const search = params.toString();
+  return search
+    ? `${FINANCIAL_DATA_BASE_PATH}?${search}`
+    : FINANCIAL_DATA_BASE_PATH;
+}
+
+// ===== src/features/protected/dashboard/admin-panel/financial-data/utils/financial-format.ts =====
+/** 4623240 -> 4,623,240.00 (banner totals) */
+export function formatMoney(value: number) {
+  return value.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+/** 4500 -> 4,500 (table cells) */
+export function formatAmount(value: number) {
+  return value.toLocaleString("en-US");
+}
+
+// ===== src/features/protected/dashboard/admin-panel/invoices/components/invoices-page.tsx =====
+import { DashboardPagination } from "../../../shared/components/dashboard-pagination";
+import { getInvoices } from "../services/invoices-admin.service";
+import {
+  buildInvoicesHref,
+  parseInvoicesSearchParams,
+  type RawSearchParams,
+} from "../utils/invoices-search-params";
+
+import { InvoicesTable } from "./invoices-table";
+import { InvoicesToolbar } from "./invoices-toolbar";
+
+type InvoicesPageProps = {
+  searchParams: RawSearchParams;
+};
+
+export async function InvoicesPage({ searchParams }: InvoicesPageProps) {
+  const query = parseInvoicesSearchParams(searchParams);
+  const result = await getInvoices(query);
+
+  return (
+    <section className="overflow-hidden rounded-2xl bg-white shadow-sm">
+      <InvoicesToolbar query={query.q} />
+
+      {/* key remounts the table when the page / search changes so its local state resets */}
+      <InvoicesTable key={`${result.page}-${query.q}`} invoices={result.items} />
+
+      <DashboardPagination
+        page={result.page}
+        pageCount={result.pageCount}
+        buildHref={(page) => buildInvoicesHref({ page, q: query.q })}
+        className="border-t border-gray-200 px-6 py-4"
+      />
+    </section>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/invoices/components/invoices-table.tsx =====
+"use client";
+
+import { useState } from "react";
+import { CreditCard } from "lucide-react";
+
+import { payInvoice } from "../services/invoices-admin.service";
+import {
+  formatInvoiceAmount,
+  formatInvoiceDateTime,
+  invoiceStatusConfig,
+} from "../utils/invoice-format";
+
+import { PayInvoiceModal } from "./pay-invoice-modal";
+
+import type { Invoice, InvoiceStatus } from "../types/invoice.types";
+
+type InvoicesTableProps = {
+  invoices: Invoice[];
+};
+
+const th = "px-4 py-3 text-start text-xs font-medium text-gray-600";
+const td = "px-4 py-5 text-sm text-[#101D3A]";
+
+export function InvoicesTable({ invoices }: InvoicesTableProps) {
+  const [rows, setRows] = useState(invoices);
+  const [payingId, setPayingId] = useState<string | null>(null);
+  const [isPaying, setIsPaying] = useState(false);
+
+  const payingInvoice = rows.find((row) => row.id === payingId) ?? null;
+
+  const confirmPayment = async () => {
+    if (!payingInvoice) return;
+
+    setIsPaying(true);
+    try {
+      const response = await payInvoice(payingInvoice.id);
+
+      if (response.success) {
+        setRows((prev) =>
+          prev.map((row) =>
+            row.id === payingInvoice.id
+              ? { ...row, status: "paid", paymentDate: response.paidAt }
+              : row,
+          ),
+        );
+        setPayingId(null);
+      }
+    } finally {
+      setIsPaying(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[960px] border-collapse">
+          <thead className="bg-gray-100/70">
+            <tr>
+              <th className={`${th} ps-6`}>رقم الفاتورة</th>
+              <th className={th}>الاسم</th>
+              <th className={th}>التاريخ</th>
+              <th className={th}>المبلغ</th>
+              <th className={th}>التاريخ الدفع</th>
+              <th className={th}>الحالة</th>
+              <th className={`${th} pe-6`}>
+                <span className="sr-only">الإجراءات</span>
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={7} className="py-12 text-center text-sm text-gray-400">
+                  لا توجد فواتير مطابقة للبحث
+                </td>
+              </tr>
+            )}
+
+            {rows.map((invoice) => (
+              <tr
+                key={invoice.id}
+                className="border-b border-gray-100 last:border-b-0"
+              >
+                <td className={`${td} ps-6`}>
+                  <span dir="ltr">{invoice.number}</span>
+                </td>
+                <td className={td}>{invoice.name}</td>
+                <td className={td}>
+                  <span dir="ltr">{formatInvoiceDateTime(invoice.date)}</span>
+                </td>
+                <td className={td}>
+                  <span dir="ltr">{formatInvoiceAmount(invoice.amount)}</span>
+                </td>
+                <td className={td}>
+                  {invoice.paymentDate ? (
+                    <span dir="ltr">
+                      {formatInvoiceDateTime(invoice.paymentDate)}
+                    </span>
+                  ) : (
+                    "—"
+                  )}
+                </td>
+                <td className={td}>
+                  <InvoiceStatusBadge status={invoice.status} />
+                </td>
+                <td className={`${td} pe-6`}>
+                  {invoice.status === "pending" && (
+                    <button
+                      type="button"
+                      onClick={() => setPayingId(invoice.id)}
+                      className="inline-flex h-10 w-28 items-center justify-center gap-2 rounded-lg bg-[#EEA820] text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                    >
+                      دفع
+                      <CreditCard size={18} />
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <PayInvoiceModal
+        invoice={payingInvoice}
+        isLoading={isPaying}
+        onConfirm={confirmPayment}
+        onCancel={() => setPayingId(null)}
+      />
+    </>
+  );
+}
+
+function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {
+  const config = invoiceStatusConfig[status];
+
+  return (
+    <span
+      className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium ${config.badgeClass}`}
+    >
+      <span className={`size-1.5 rounded-full ${config.dotClass}`} />
+      {config.label}
+    </span>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/invoices/components/invoices-toolbar.tsx =====
+"use client";
+
+import { Search } from "lucide-react";
+
+import { exportInvoices } from "../services/invoices-admin.service";
+import { INVOICES_BASE_PATH } from "../utils/invoices-search-params";
+
+import type { InvoiceExportFormat } from "../types/invoice.types";
+
+type InvoicesToolbarProps = {
+  /** current search term (from the URL) */
+  query: string;
+};
+
+export function InvoicesToolbar({ query }: InvoicesToolbarProps) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-6 py-5">
+      <h2 className="text-lg font-bold text-[#101D3A]">تفاصيل الفاتورة</h2>
+
+      {/* Plain GET form: the term goes in the URL and the server filters */}
+      <form
+        key={query}
+        method="get"
+        action={INVOICES_BASE_PATH}
+        role="search"
+        className="w-full min-w-60 max-w-[400px] flex-1 sm:w-auto"
+      >
+        <label className="flex h-11 items-center gap-2 rounded-lg border border-gray-300 px-3 focus-within:border-[#EEA820]">
+          <Search size={18} className="shrink-0 text-gray-500" />
+          <input
+            type="search"
+            name="q"
+            defaultValue={query}
+            aria-label="بحث برقم الفاتورة"
+            placeholder="بحث برقم الفاتورة..."
+            className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-gray-400"
+          />
+        </label>
+      </form>
+
+      <div className="ms-auto flex items-center gap-3">
+        <ExportButton
+          format="xls"
+          label="تصدير Excel"
+          colorClass="bg-[#1D7A45]"
+          query={query}
+        />
+        <ExportButton
+          format="pdf"
+          label="تصدير PDF"
+          colorClass="bg-[#E8262B]"
+          query={query}
+        />
+      </div>
+    </div>
+  );
+}
+
+function ExportButton({
+  format,
+  label,
+  colorClass,
+  query,
+}: {
+  format: InvoiceExportFormat;
+  label: string;
+  colorClass: string;
+  query: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={() => exportInvoices(format, { q: query })}
+      className={`flex h-10 w-8 items-center justify-center rounded-md text-[9px] font-bold uppercase text-white transition-opacity hover:opacity-85 ${colorClass}`}
+    >
+      {format}
+    </button>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/invoices/components/pay-invoice-modal.tsx =====
+"use client";
+
+import { useEffect } from "react";
+
+import { formatInvoiceAmount } from "../utils/invoice-format";
+
+import type { Invoice } from "../types/invoice.types";
+
+type PayInvoiceModalProps = {
+  /** null = closed */
+  invoice: Invoice | null;
+  isLoading: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+};
+
+export function PayInvoiceModal({
+  invoice,
+  isLoading,
+  onConfirm,
+  onCancel,
+}: PayInvoiceModalProps) {
+  useEffect(() => {
+    if (!invoice) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !isLoading) onCancel();
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [invoice, isLoading, onCancel]);
+
+  if (!invoice) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+      dir="rtl"
+      onClick={() => !isLoading && onCancel()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pay-invoice-title"
+        className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-xl sm:p-10"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <h2 id="pay-invoice-title" className="text-xl font-bold text-[#101D3A]">
+          تأكيد الدفع
+        </h2>
+
+        <p className="mt-4 text-sm text-gray-500">
+          تأكيد دفع فاتورة {invoice.typeLabel} ؟
+        </p>
+
+        <p className="mt-8 flex items-baseline justify-center gap-2 text-brand-navy">
+          <span dir="ltr" className="text-4xl font-bold">
+            {formatInvoiceAmount(invoice.amount)}
+          </span>
+          <span className="text-2xl font-bold">ر.س</span>
+        </p>
+
+        {/* موافق first = right side in RTL, same as the Figma */}
+        <div className="mt-10 flex items-center gap-5">
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={isLoading}
+            className="h-12 flex-[1.8] rounded-lg bg-[#EEA820] text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+          >
+            {isLoading ? "جاري الدفع..." : "موافق"}
+          </button>
+
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={isLoading}
+            className="h-12 flex-1 rounded-lg border border-gray-300 bg-white text-sm text-gray-500 transition-colors hover:bg-gray-50 disabled:opacity-60"
+          >
+            إلغاء
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/invoices/data/invoices.mock.ts =====
+import type { Invoice, InvoiceStatus } from "../types/invoice.types";
+
+const TOTAL_ROWS = 100; // 10 pages x 10 rows, like the Figma pagination
+
+/** Same mix as the Figma rows: 5 paid, 2 pending, 3 cancelled. */
+const statusPattern: InvoiceStatus[] = [
+  "paid",
+  "paid",
+  "paid",
+  "paid",
+  "paid",
+  "pending",
+  "pending",
+  "cancelled",
+  "cancelled",
+  "cancelled",
+];
+
+export const invoicesMock: Invoice[] = Array.from(
+  { length: TOTAL_ROWS },
+  (_, i) => ({
+    id: String(i + 1),
+    number: `312-3423-${i + 1}`,
+    name: "محمد خالد",
+    date: "2024-11-13T09:30:00Z",
+    amount: 200,
+    paymentDate: "2024-11-13T09:30:00Z",
+    status: statusPattern[i % statusPattern.length],
+    typeLabel: "ايداعات",
+  }),
+);
+
+// ===== src/features/protected/dashboard/admin-panel/invoices/services/invoices-admin.service.ts =====
+import { invoicesMock } from "../data/invoices.mock";
+
+import type { PaginatedResult } from "../../../shared/types/pagination.types";
+import type { Invoice, InvoiceExportFormat } from "../types/invoice.types";
+import type { InvoicesQuery } from "../utils/invoices-search-params";
+
+// Mock service - سيتم استبداله بالـ Backend API لاحقًا (نفس الـ signatures).
+
+const PAGE_SIZE = 10;
+
+/* ---------- Reads ---------- */
+
+export async function getInvoices({
+  page,
+  q,
+}: InvoicesQuery): Promise<PaginatedResult<Invoice>> {
+  const term = q.trim().toLowerCase();
+
+  const filtered = term
+    ? invoicesMock.filter((invoice) =>
+        invoice.number.toLowerCase().includes(term),
+      )
+    : invoicesMock;
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = Math.min(Math.max(1, page), pageCount);
+
+  return {
+    items: filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE),
+    page: current,
+    pageCount,
+    total: filtered.length,
+  };
+}
+
+/* ---------- Writes ---------- */
+
+export async function payInvoice(
+  id: string,
+): Promise<{ success: boolean; paidAt: string }> {
+  console.log("Pay invoice:", { id });
+  return { success: true, paidAt: new Date().toISOString() };
+}
+
+export async function exportInvoices(
+  format: InvoiceExportFormat,
+  filters: { q: string },
+): Promise<void> {
+  // TODO: replace with the real export endpoint (download the file)
+  console.log("Export invoices:", { format, filters });
+}
+
+// ===== src/features/protected/dashboard/admin-panel/invoices/types/invoice.types.ts =====
+export type InvoiceStatus = "paid" | "pending" | "cancelled";
+
+export type Invoice = {
+  id: string;
+  /** e.g. 312-3423-3 */
+  number: string;
+  name: string;
+  /** ISO datetime (UTC) */
+  date: string;
+  amount: number;
+  /** ISO datetime (UTC) */
+  paymentDate: string | null;
+  status: InvoiceStatus;
+  /** used in the confirm modal: "تأكيد دفع فاتورة {typeLabel} ؟" */
+  typeLabel: string;
+};
+
+export type InvoiceExportFormat = "pdf" | "xls";
+
+// ===== src/features/protected/dashboard/admin-panel/invoices/utils/invoice-format.ts =====
+import type { InvoiceStatus } from "../types/invoice.types";
+
+export const invoiceStatusConfig: Record<
+  InvoiceStatus,
+  { label: string; badgeClass: string; dotClass: string }
+> = {
+  paid: {
+    label: "تم الدفع",
+    badgeClass: "bg-[#E8F8EF] text-[#12A150]",
+    dotClass: "bg-[#12B76A]",
+  },
+  pending: {
+    label: "بانتظار الدفع",
+    badgeClass: "bg-[#EEF0FF] text-[#4F35D2]",
+    dotClass: "bg-[#5B3FE0]",
+  },
+  cancelled: {
+    label: "ملغي",
+    badgeClass: "bg-[#F2F4F7] text-[#344054]",
+    dotClass: "bg-[#1D2939]",
+  },
+};
+
+/** 2024-02-12T09:30:00Z -> 12-2-2024 9:30 AM (UTC so server and client agree) */
+export function formatInvoiceDateTime(iso: string) {
+  const date = new Date(iso);
+  const hours24 = date.getUTCHours();
+  const hours12 = hours24 % 12 || 12;
+  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
+  const meridiem = hours24 < 12 ? "AM" : "PM";
+
+  return `${date.getUTCDate()}-${date.getUTCMonth() + 1}-${date.getUTCFullYear()} ${hours12}:${minutes} ${meridiem}`;
+}
+
+/** 200 -> 200.00 */
+export function formatInvoiceAmount(amount: number) {
+  return amount.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+// ===== src/features/protected/dashboard/admin-panel/invoices/utils/invoices-search-params.ts =====
+export const INVOICES_BASE_PATH = "/admin-portal/invoices";
+
+export type RawSearchParams = Record<string, string | string[] | undefined>;
+
+export type InvoicesQuery = {
+  page: number;
+  /** invoice number search term */
+  q: string;
+};
+
+const first = (value: string | string[] | undefined) =>
+  Array.isArray(value) ? value[0] : value;
+
+export function parseInvoicesSearchParams(raw: RawSearchParams): InvoicesQuery {
+  const page = Number.parseInt(first(raw.page) ?? "1", 10);
+
+  return {
+    page: Number.isFinite(page) && page > 0 ? page : 1,
+    q: (first(raw.q) ?? "").trim(),
+  };
+}
+
+export function buildInvoicesHref({
+  page = 1,
+  q = "",
+}: Partial<InvoicesQuery> = {}) {
+  const params = new URLSearchParams();
+
+  if (page > 1) params.set("page", String(page));
+  if (q) params.set("q", q);
+
+  const search = params.toString();
+  return search ? `${INVOICES_BASE_PATH}?${search}` : INVOICES_BASE_PATH;
+}
+
+// ===== src/features/protected/dashboard/admin-panel/withdrawals/components/withdrawal-actions-menu.tsx =====
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  CircleCheck,
+  CircleX,
+  ClipboardList,
+  EllipsisVertical,
+} from "lucide-react";
+
+import { AnchoredPopover } from "@/features/protected/dashboard/shared/components/anchored-popover";
+
+type WithdrawalActionsMenuProps = {
+  iban: string;
+  onApprove: () => void;
+  onReject: () => void;
+};
+
+export function WithdrawalActionsMenu({
+  iban,
+  onApprove,
+  onReject,
+}: WithdrawalActionsMenuProps) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const anchorRef = useRef<HTMLButtonElement>(null);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    setCopied(false);
+  }, []);
+
+  // Show "تم النسخ" for a moment, then close the menu.
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(close, 900);
+    return () => clearTimeout(timer);
+  }, [copied, close]);
+
+  const copyIban = async () => {
+    try {
+      await navigator.clipboard.writeText(iban);
+      setCopied(true);
+    } catch {
+      close();
+    }
+  };
+
+  const run = (action: () => void) => {
+    close();
+    action();
+  };
+
+  return (
+    <>
+      <button
+        ref={anchorRef}
+        type="button"
+        aria-label="العمليات"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className="rounded-lg p-1.5 text-[#101D3A] transition-colors hover:bg-gray-100"
+      >
+        <EllipsisVertical size={20} />
+      </button>
+
+      <AnchoredPopover
+        anchorRef={anchorRef}
+        open={open}
+        onClose={close}
+        align="left"
+        label="العمليات"
+        className="w-40 overflow-hidden py-1"
+      >
+        <div role="menu">
+          <MenuItem icon={<ClipboardList size={18} />} onClick={copyIban}>
+            {copied ? "تم النسخ" : "الايبان"}
+          </MenuItem>
+
+          <MenuItem
+            icon={<CircleCheck size={18} />}
+            onClick={() => run(onApprove)}
+          >
+            موافقة
+          </MenuItem>
+
+          <MenuItem icon={<CircleX size={18} />} onClick={() => run(onReject)}>
+            رفض
+          </MenuItem>
+        </div>
+      </AnchoredPopover>
+    </>
+  );
+}
+
+function MenuItem({
+  icon,
+  onClick,
+  children,
+}: {
+  icon: ReactNode;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      onClick={onClick}
+      className="flex h-10 w-full items-center gap-3 px-4 text-sm text-gray-600 transition-colors hover:bg-gray-50"
+    >
+      {icon}
+      {children}
+    </button>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/withdrawals/components/withdrawal-modals.tsx =====
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+
+/* ---------- Shared shell ---------- */
+
+type ModalShellProps = {
+  titleId: string;
+  isLoading: boolean;
+  onCancel: () => void;
+  children: ReactNode;
+};
+
+function ModalShell({ titleId, isLoading, onCancel, children }: ModalShellProps) {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !isLoading) onCancel();
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isLoading, onCancel]);
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+      dir="rtl"
+      onClick={() => !isLoading && onCancel()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-xl sm:p-10"
+        onClick={(event) => event.stopPropagation()}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+type ModalActionsProps = {
+  isLoading: boolean;
+  confirmDisabled?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+};
+
+/** تأكيد first = right side in RTL, same as the Figma. */
+function ModalActions({
+  isLoading,
+  confirmDisabled,
+  onConfirm,
+  onCancel,
+}: ModalActionsProps) {
+  return (
+    <div className="mt-10 flex items-center gap-5">
+      <button
+        type="button"
+        onClick={onConfirm}
+        disabled={isLoading || confirmDisabled}
+        className="h-12 flex-[1.8] rounded-lg bg-[#EEA820] text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+      >
+        {isLoading ? "جاري الإرسال..." : "تأكيد"}
+      </button>
+
+      <button
+        type="button"
+        onClick={onCancel}
+        disabled={isLoading}
+        className="h-12 flex-1 rounded-lg border border-gray-300 bg-white text-sm text-gray-500 transition-colors hover:bg-gray-50 disabled:opacity-60"
+      >
+        إلغاء
+      </button>
+    </div>
+  );
+}
+
+/* ---------- Approve: needs the transfer receipt ---------- */
+
+type ApproveWithdrawalModalProps = {
+  isLoading: boolean;
+  onConfirm: (receipt: File) => void;
+  onCancel: () => void;
+};
+
+/** Mount it only while open (parent renders it conditionally) so the file resets. */
+export function ApproveWithdrawalModal({
+  isLoading,
+  onConfirm,
+  onCancel,
+}: ApproveWithdrawalModalProps) {
+  const [file, setFile] = useState<File | null>(null);
+
+  return (
+    <ModalShell
+      titleId="approve-withdrawal-title"
+      isLoading={isLoading}
+      onCancel={onCancel}
+    >
+      <h2 id="approve-withdrawal-title" className="text-xl font-bold text-[#101D3A]">
+        تأكيد الطلب
+      </h2>
+
+      <p className="mt-4 text-sm text-gray-500">للتأكيد اضف مرفق التحويل</p>
+
+      <div className="mt-12 text-start">
+        <label
+          htmlFor="transfer-receipt"
+          className="text-xs font-medium text-[#101D3A]"
+        >
+          مرفق التحويل
+        </label>
+
+        <label className="mt-2 flex h-12 cursor-pointer items-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50 focus-within:ring-2 focus-within:ring-[#EEA820]/50">
+          <span
+            className={`flex-1 truncate px-4 text-xs ${
+              file ? "text-gray-800" : "text-gray-400"
+            }`}
+          >
+            {file?.name ?? "ادخل مرفق التحويل"}
+          </span>
+
+          <span className="flex h-full items-center bg-[#1F5BE0] px-5 text-xs font-medium text-white">
+            تحميل الملف
+          </span>
+
+          <input
+            id="transfer-receipt"
+            type="file"
+            accept="image/*,.pdf"
+            className="sr-only"
+            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          />
+        </label>
+      </div>
+
+      <ModalActions
+        isLoading={isLoading}
+        confirmDisabled={!file}
+        onConfirm={() => file && onConfirm(file)}
+        onCancel={onCancel}
+      />
+    </ModalShell>
+  );
+}
+
+/* ---------- Reject ---------- */
+
+type RejectWithdrawalModalProps = {
+  isLoading: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+};
+
+export function RejectWithdrawalModal({
+  isLoading,
+  onConfirm,
+  onCancel,
+}: RejectWithdrawalModalProps) {
+  return (
+    <ModalShell
+      titleId="reject-withdrawal-title"
+      isLoading={isLoading}
+      onCancel={onCancel}
+    >
+      <h2
+        id="reject-withdrawal-title"
+        className="text-lg font-medium text-[#101D3A]"
+      >
+        لتأكيد رفض الطلب
+      </h2>
+
+      <p className="mt-12 text-2xl font-bold leading-snug text-brand-navy sm:text-[28px]">
+        قم بتأكيد رفض طلب التحويل
+      </p>
+
+      <ModalActions
+        isLoading={isLoading}
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+      />
+    </ModalShell>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/withdrawals/components/withdrawals-page.tsx =====
+import { DashboardPagination } from "@/features/protected/dashboard/shared/components/dashboard-pagination";
+
+import { getWithdrawals } from "../services/withdrawals-admin.service";
+import {
+  buildWithdrawalsHref,
+  parseWithdrawalsSearchParams,
+  type RawSearchParams,
+} from "../utils/withdrawals-search-params";
+
+import { WithdrawalsTable } from "./withdrawals-table";
+import { WithdrawalsToolbar } from "./withdrawals-toolbar";
+
+type WithdrawalsPageProps = {
+  searchParams: RawSearchParams;
+};
+
+export async function WithdrawalsPage({ searchParams }: WithdrawalsPageProps) {
+  const { page } = parseWithdrawalsSearchParams(searchParams);
+  const result = await getWithdrawals({ page });
+
+  return (
+    <section className="overflow-hidden rounded-2xl bg-white shadow-sm">
+      <WithdrawalsToolbar />
+
+      {/* key remounts the table on page change so its local state resets */}
+      <WithdrawalsTable key={result.page} withdrawals={result.items} />
+
+      <DashboardPagination
+        page={result.page}
+        pageCount={result.pageCount}
+        buildHref={buildWithdrawalsHref}
+        className="border-t border-gray-200 px-6 py-4"
+      />
+    </section>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/withdrawals/components/withdrawals-table.tsx =====
+"use client";
+
+import { useState } from "react";
+
+import {
+  approveWithdrawal,
+  rejectWithdrawal,
+} from "../services/withdrawals-admin.service";
+import {
+  formatWithdrawalAmount,
+  withdrawalStatusConfig,
+} from "../utils/withdrawal-format";
+
+import { WithdrawalActionsMenu } from "./withdrawal-actions-menu";
+import {
+  ApproveWithdrawalModal,
+  RejectWithdrawalModal,
+} from "./withdrawal-modals";
+
+import type { Withdrawal, WithdrawalStatus } from "../types/withdrawal.types";
+
+type WithdrawalsTableProps = {
+  withdrawals: Withdrawal[];
+};
+
+const th = "px-4 py-3 text-start text-xs font-medium text-gray-600";
+const td = "px-4 py-5 text-sm text-[#101D3A]";
+
+export function WithdrawalsTable({ withdrawals }: WithdrawalsTableProps) {
+  const [rows, setRows] = useState(withdrawals);
+  const [approvingId, setApprovingId] = useState<string | null>(null);
+  const [rejectingId, setRejectingId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const patchStatus = (id: string, status: WithdrawalStatus) =>
+    setRows((prev) =>
+      prev.map((row) => (row.id === id ? { ...row, status } : row)),
+    );
+
+  const handleApprove = async (receipt: File) => {
+    if (!approvingId) return;
+
+    setIsSubmitting(true);
+    try {
+      const response = await approveWithdrawal(approvingId, receipt);
+
+      if (response.success) {
+        patchStatus(approvingId, "completed");
+        setApprovingId(null);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleReject = async () => {
+    if (!rejectingId) return;
+
+    setIsSubmitting(true);
+    try {
+      const response = await rejectWithdrawal(rejectingId);
+
+      if (response.success) {
+        patchStatus(rejectingId, "rejected");
+        setRejectingId(null);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[860px] border-collapse">
+          <thead className="bg-gray-100/70">
+            <tr>
+              <th className={`${th} ps-6`}>اسم الحساب</th>
+              <th className={th}>اسم البنك</th>
+              <th className={th}>الايبان</th>
+              <th className={th}>المبلغ</th>
+              <th className={th}>الحالة</th>
+              <th className={`${th} pe-6`}>
+                <span className="sr-only">العمليات</span>
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={6} className="py-12 text-center text-sm text-gray-400">
+                  لا توجد طلبات سحب حاليًا
+                </td>
+              </tr>
+            )}
+
+            {rows.map((row) => {
+              const status = withdrawalStatusConfig[row.status];
+
+              return (
+                <tr key={row.id} className="border-b border-gray-100 last:border-b-0">
+                  <td className={`${td} ps-6`}>{row.accountName}</td>
+                  <td className={td}>{row.bankName}</td>
+                  <td className={td}>
+                    <span dir="ltr">{row.iban}</span>
+                  </td>
+                  <td className={td}>
+                    <span dir="ltr">{formatWithdrawalAmount(row.amount)}</span>
+                  </td>
+                  <td className={td}>
+                    <span
+                      className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium ${status.badgeClass}`}
+                    >
+                      <span className={`size-1.5 rounded-full ${status.dotClass}`} />
+                      {status.label}
+                    </span>
+                  </td>
+                  <td className={`${td} pe-6`}>
+                    {row.status === "pending" && (
+                      <WithdrawalActionsMenu
+                        iban={row.iban}
+                        onApprove={() => setApprovingId(row.id)}
+                        onReject={() => setRejectingId(row.id)}
+                      />
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Rendered only while open, so each opening starts with a clean state */}
+      {approvingId && (
+        <ApproveWithdrawalModal
+          key={approvingId}
+          isLoading={isSubmitting}
+          onConfirm={handleApprove}
+          onCancel={() => setApprovingId(null)}
+        />
+      )}
+
+      {rejectingId && (
+        <RejectWithdrawalModal
+          key={rejectingId}
+          isLoading={isSubmitting}
+          onConfirm={handleReject}
+          onCancel={() => setRejectingId(null)}
+        />
+      )}
+    </>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/withdrawals/components/withdrawals-toolbar.tsx =====
+"use client";
+
+import { ExportButtons } from "@/features/protected/dashboard/shared/components/export-buttons";
+
+import { exportWithdrawals } from "../services/withdrawals-admin.service";
+
+export function WithdrawalsToolbar() {
+  return (
+    <div className="flex items-center justify-between gap-4 px-6 py-5">
+      <h2 className="text-lg font-bold text-[#101D3A]">تفاصيل السحب</h2>
+
+      <ExportButtons onExport={(format) => exportWithdrawals(format)} />
+    </div>
+  );
+}
+
+// ===== src/features/protected/dashboard/admin-panel/withdrawals/data/withdrawals.mock.ts =====
+import type { Withdrawal, WithdrawalStatus } from "../types/withdrawal.types";
+
+const TOTAL_ROWS = 100; // 10 pages x 10 rows, like the Figma pagination
+
+/** Same 10 rows as the Figma table (4 completed, 3 pending, 3 rejected). */
+const rowsPattern: Array<{
+  accountName: string;
+  bankName: string;
+  status: WithdrawalStatus;
+}> = [
+  { accountName: "Abdularhman", bankName: "البنك السعودي للاستثمار", status: "completed" },
+  { accountName: "omar", bankName: "البنك الأهلي", status: "completed" },
+  { accountName: "asmaa", bankName: "البنك الراجحي", status: "completed" },
+  { accountName: "mohamed", bankName: "البنك السعودي الفرنسي", status: "completed" },
+  { accountName: "Abdularhman", bankName: "البنك العربي الوطني", status: "pending" },
+  { accountName: "Abdularhman", bankName: "بنك البلاد", status: "pending" },
+  { accountName: "Abdularhman", bankName: "البنك الأهلي", status: "pending" },
+  { accountName: "Abdularhman", bankName: "البنك الراجحي", status: "rejected" },
+  { accountName: "Abdularhman", bankName: "البنك الأهلي", status: "rejected" },
+  { accountName: "Abdularhman", bankName: "البنك الراجحي", status: "rejected" },
+];
+
+export const withdrawalsMock: Withdrawal[] = Array.from(
+  { length: TOTAL_ROWS },
+  (_, i) => ({
+    id: String(i + 1),
+    ...rowsPattern[i % rowsPattern.length],
+    iban: `312-3423-321-${12 + i}`,
+    amount: 200,
+  }),
+);
+
+// ===== src/features/protected/dashboard/admin-panel/withdrawals/services/withdrawals-admin.service.ts =====
+import { withdrawalsMock } from "../data/withdrawals.mock";
+
+import type { ExportFormat } from "../../../shared/types/export.types";
+import type { PaginatedResult } from "../../../shared/types/pagination.types";
+import type { Withdrawal } from "../types/withdrawal.types";
+
+// Mock service - سيتم استبداله بالـ Backend API لاحقًا (نفس الـ signatures).
+
+const PAGE_SIZE = 10;
+
+type MutationResponse = { success: boolean };
+
+/* ---------- Reads ---------- */
+
+export async function getWithdrawals({
+  page,
+}: {
+  page: number;
+}): Promise<PaginatedResult<Withdrawal>> {
+  const pageCount = Math.max(1, Math.ceil(withdrawalsMock.length / PAGE_SIZE));
+  const current = Math.min(Math.max(1, page), pageCount);
+
+  return {
+    items: withdrawalsMock.slice(
+      (current - 1) * PAGE_SIZE,
+      current * PAGE_SIZE,
+    ),
+    page: current,
+    pageCount,
+    total: withdrawalsMock.length,
+  };
+}
+
+/* ---------- Writes ---------- */
+
+export async function approveWithdrawal(
+  id: string,
+  transferReceipt: File,
+): Promise<MutationResponse> {
+  // TODO: send as multipart/form-data to the real endpoint
+  console.log("Approve withdrawal:", { id, receipt: transferReceipt.name });
+  return { success: true };
+}
+
+export async function rejectWithdrawal(id: string): Promise<MutationResponse> {
+  console.log("Reject withdrawal:", { id });
+  return { success: true };
+}
+
+export async function exportWithdrawals(format: ExportFormat): Promise<void> {
+  // TODO: replace with the real export endpoint (download the file)
+  console.log("Export withdrawals:", { format });
+}
+
+// ===== src/features/protected/dashboard/admin-panel/withdrawals/types/withdrawal.types.ts =====
+/** completed = تم السحب, pending = بانتظار التحويل, rejected = مرفوض */
+export type WithdrawalStatus = "completed" | "pending" | "rejected";
+
+export type Withdrawal = {
+  id: string;
+  accountName: string;
+  bankName: string;
+  iban: string;
+  amount: number;
+  status: WithdrawalStatus;
+};
+
+// ===== src/features/protected/dashboard/admin-panel/withdrawals/utils/withdrawal-format.ts =====
+import type { WithdrawalStatus } from "../types/withdrawal.types";
+
+export const withdrawalStatusConfig: Record<
+  WithdrawalStatus,
+  { label: string; badgeClass: string; dotClass: string }
+> = {
+  completed: {
+    label: "تم السحب",
+    badgeClass: "bg-[#E8F8EF] text-[#12A150]",
+    dotClass: "bg-[#12B76A]",
+  },
+  pending: {
+    label: "بانتظار التحويل",
+    badgeClass: "bg-[#EEF0FF] text-[#4F35D2]",
+    dotClass: "bg-[#5B3FE0]",
+  },
+  rejected: {
+    label: "مرفوض",
+    badgeClass: "bg-[#FEF0EF] text-[#E5372E]",
+    dotClass: "bg-[#F04438]",
+  },
+};
+
+/** 200 -> 200.00 */
+export function formatWithdrawalAmount(amount: number) {
+  return amount.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+// ===== src/features/protected/dashboard/admin-panel/withdrawals/utils/withdrawals-search-params.ts =====
+export const WITHDRAWALS_BASE_PATH = "/admin-portal/withdrawals";
+
+export type RawSearchParams = Record<string, string | string[] | undefined>;
+
+export function parseWithdrawalsSearchParams(raw: RawSearchParams) {
+  const value = Array.isArray(raw.page) ? raw.page[0] : raw.page;
+  const page = Number.parseInt(value ?? "1", 10);
+
+  return { page: Number.isFinite(page) && page > 0 ? page : 1 };
+}
+
+export function buildWithdrawalsHref(page = 1) {
+  return page > 1
+    ? `${WITHDRAWALS_BASE_PATH}?page=${page}`
+    : WITHDRAWALS_BASE_PATH;
+}
+
+// ===== src/features/protected/dashboard/shared/components/anchored-popover.tsx =====
+"use client";
+
+import { useEffect, useState, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
+
+import { cn } from "@/lib/utils";
+
+type AnchoredPopoverProps = {
+  anchorRef: RefObject<HTMLElement | null>;
+  open: boolean;
+  onClose: () => void;
+  /** Which edge of the trigger the popover lines up with (physical, not RTL-relative). */
+  align?: "left" | "right";
+  label: string;
+  className?: string;
+  children: ReactNode;
+};
+
+type Position = { top: number; left?: number; right?: number };
+
+/**
+ * Renders in a portal with fixed positioning so it is never clipped by the
+ * table's `overflow-x-auto` wrapper.
+ */
+export function AnchoredPopover({
+  anchorRef,
+  open,
+  onClose,
+  align = "right",
+  label,
+  className,
+  children,
+}: AnchoredPopoverProps) {
+  const [position, setPosition] = useState<Position | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const update = () => {
+      const rect = anchorRef.current?.getBoundingClientRect();
+      if (!rect) return;
+
+      const top = rect.bottom + 8;
+
+      setPosition(
+        align === "right"
+          ? { top, right: document.documentElement.clientWidth - rect.right }
+          : { top, left: Math.max(8, rect.left - 8) },
+      );
+    };
+
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+    };
+  }, [open, align, anchorRef]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
+  if (!open || !position) return null;
+
+  return createPortal(
+    <>
+      <div className="fixed inset-0 z-40" onClick={onClose} aria-hidden="true" />
+
+      <div
+        role="dialog"
+        aria-label={label}
+        dir="rtl"
+        style={position}
+        className={cn(
+          "fixed z-50 rounded-xl bg-white shadow-[0_8px_30px_rgba(16,29,58,0.16)]",
+          className,
+        )}
+      >
+        {children}
+      </div>
+    </>,
+    document.body,
+  );
+}
+
+// ===== src/features/protected/dashboard/shared/components/dashboard-header.tsx =====
+"use client";
+
+import { usePathname } from "next/navigation";
+import { UserRound, Wallet } from "lucide-react";
+
+type DashboardHeaderProps = {
+  title: string;
+  userName?: string;
+  /** TODO: replace with the real balance from the wallet service */
+  walletBalance?: number;
+};
+
+export function DashboardHeader({
+  title,
+  userName = "محمد مصطفى",
+  walletBalance = 23000,
+}: DashboardHeaderProps) {
+  const pathname = usePathname();
+  const isWalletPage = pathname.startsWith("/user-portal/wallet");
+
+  return (
+    <header className="flex items-center justify-between gap-4 border-b border-gray-200 pb-4">
+      {/* Title / wallet balance */}
+      <div>
+        <div className="flex items-center gap-2 text-gray-900">
+          {isWalletPage && <Wallet size={20} />}
+          <h1 className="text-lg font-semibold">
+            {isWalletPage ? "رصيد المحفظة" : title}
+          </h1>
+        </div>
+
+        {isWalletPage && (
+          <p className="mt-1 text-sm font-semibold text-brand-orange">
+            {walletBalance.toLocaleString("en-US")} ر.س
+          </p>
+        )}
+      </div>
+
+      {/* User */}
+      <div className="flex items-center gap-3">
+        <div className="flex size-10 items-center justify-center rounded-full bg-gray-100 text-gray-600">
+          <UserRound size={21} />
+        </div>
+
+        <div className="leading-tight">
+          <p className="text-xs text-brand-orange">مرحبًا</p>
+          <p className="text-sm font-medium text-gray-800">{userName}</p>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+// ===== src/features/protected/dashboard/shared/components/dashboard-layout.tsx =====
+
+import type { ReactNode } from "react";
+
+import { DashboardShell } from "./dashboard-shell";
+
+type DashboardLayoutProps = {
+  children: ReactNode;
+  sidebarType: "user" | "admin";
+  title: string;
+};
+
+export function DashboardLayout({
+  children,
+  sidebarType,
+  title,
+}: DashboardLayoutProps) {
+  return (
+    <DashboardShell
+      sidebarType={sidebarType}
+      title={title}
+    >
+      {children}
+    </DashboardShell>
+  );
+}
+
+
+// ===== src/features/protected/dashboard/shared/components/dashboard-pagination.tsx =====
+import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+type DashboardPaginationProps = {
+  page: number;
+  pageCount: number;
+  buildHref: (page: number) => string;
+  className?: string;
+};
+
+/** 1 2 3 … 8 9 10 — first 3, last 3 and the neighbours of the current page. */
+function getPageItems(current: number, total: number) {
+  const pages = [
+    ...new Set(
+      [1, 2, 3, total - 2, total - 1, total, current - 1, current, current + 1]
+        .filter((p) => p >= 1 && p <= total),
+    ),
+  ].sort((a, b) => a - b);
+
+  const items: Array<number | "ellipsis"> = [];
+  pages.forEach((p, index) => {
+    if (index > 0 && p - pages[index - 1] > 1) items.push("ellipsis");
+    items.push(p);
+  });
+
+  return items;
+}
+
+const navButton =
+  "inline-flex h-10 items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-[#101D3A] transition-colors";
+
+export function DashboardPagination({
+  page,
+  pageCount,
+  buildHref,
+  className,
+}: DashboardPaginationProps) {
+  if (pageCount <= 1) return null;
+
+  const hasPrevious = page > 1;
+  const hasNext = page < pageCount;
+
+  return (
+    <nav
+      aria-label="التنقل بين الصفحات"
+      className={cn("flex items-center justify-between gap-3 px-2 pt-5", className)}
+    >
+      {hasPrevious ? (
+        <Link href={buildHref(page - 1)} className={cn(navButton, "hover:bg-gray-50")}>
+          <ArrowRight size={16} />
+          السابق
+        </Link>
+      ) : (
+        <span aria-disabled="true" className={cn(navButton, "opacity-40")}>
+          <ArrowRight size={16} />
+          السابق
+        </span>
+      )}
+
+      <ul className="flex items-center gap-1">
+        {getPageItems(page, pageCount).map((item, index) =>
+          item === "ellipsis" ? (
+            <li key={`ellipsis-${index}`} className="px-3 text-sm text-gray-500">
+              ...
+            </li>
+          ) : (
+            <li key={item}>
+              <Link
+                href={buildHref(item)}
+                aria-current={item === page ? "page" : undefined}
+                className={cn(
+                  "flex size-10 items-center justify-center rounded-lg text-sm transition-colors",
+                  item === page
+                    ? "bg-amber-50 font-medium text-[#EEA820]"
+                    : "text-gray-600 hover:bg-gray-100",
+                )}
+              >
+                {item}
+              </Link>
+            </li>
+          ),
+        )}
+      </ul>
+
+      {hasNext ? (
+        <Link href={buildHref(page + 1)} className={cn(navButton, "hover:bg-gray-50")}>
+          التالي
+          <ArrowLeft size={16} />
+        </Link>
+      ) : (
+        <span aria-disabled="true" className={cn(navButton, "opacity-40")}>
+          التالي
+          <ArrowLeft size={16} />
+        </span>
+      )}
+    </nav>
+  );
+}
+
+// ===== src/features/protected/dashboard/shared/components/dashboard-shell.tsx =====
+"use client";
+
+import { useState } from "react";
+import { Menu } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+import {
+  DashboardSidebar,
+  type SidebarItem,
+} from "./dashboard-sidebar";
+
+import { DashboardHeader } from "./dashboard-header";
+import { userSidebarItems } from "../config/user-sidebar";
+import { adminSidebarItems } from "../config/admin-sidebar";
+
+import type { ReactNode } from "react";
+
+type DashboardShellProps = {
+  children: ReactNode;
+  sidebarType: "user" | "admin";
+  title: string;
+};
+
+export function DashboardShell({
+  children,
+  sidebarType,
+  title,
+}: DashboardShellProps) {
+  // Mobile: sidebar slides in over the page. Desktop: sidebar collapses away.
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
+
+  const sidebarItems: SidebarItem[] =
+    sidebarType === "user" ? userSidebarItems : adminSidebarItems;
+
+  const toggleSidebar = () => {
+    // 1024px = Tailwind's `lg` breakpoint
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      setIsDesktopCollapsed((prev) => !prev);
+    } else {
+      setIsMobileOpen((prev) => !prev);
+    }
+  };
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-brand-navy p-3 lg:p-4">
+      {isMobileOpen && (
+        <button
+          type="button"
+          aria-label="إغلاق القائمة"
+          onClick={() => setIsMobileOpen(false)}
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+        />
+      )}
+
+      <div
+        id="dashboard-sidebar"
+        className={cn(
+          "fixed inset-y-0 right-0 z-50 transition-[transform,width,margin,visibility] duration-300",
+          "lg:static lg:h-full lg:translate-x-0 lg:overflow-hidden",
+          // mobile
+          isMobileOpen ? "translate-x-0" : "max-lg:invisible translate-x-full",
+          // desktop
+          isDesktopCollapsed ? "lg:invisible lg:me-0 lg:w-0" : "lg:me-4 lg:w-64",
+        )}
+      >
+        <DashboardSidebar
+          items={sidebarItems}
+          onNavigate={() => setIsMobileOpen(false)}
+          // TODO: hook up logout (see core/auth/auth-client.ts)
+        />
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-3xl bg-white">
+        <div className="flex shrink-0 items-center gap-3 px-6 pt-6 lg:px-8">
+          <button
+            type="button"
+            aria-label="تبديل القائمة الجانبية"
+            aria-controls="dashboard-sidebar"
+            onClick={toggleSidebar}
+            className="mb-4 rounded-lg p-2 text-brand-orange transition-colors hover:bg-gray-100"
+          >
+            <Menu size={24} />
+          </button>
+
+          <div className="min-w-0 flex-1">
+            <DashboardHeader title={title} />
+          </div>
+        </div>
+
+        <main className="mt-4 flex-1 overflow-y-auto bg-[#F7F8FA] p-4 lg:p-6">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+// ===== src/features/protected/dashboard/shared/components/dashboard-sidebar.tsx =====
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ChevronDown, ChevronUp, LogOut, type LucideIcon } from "lucide-react";
+
+import logo from "@/assets/logos/soumtech-logo.svg";
+
+export type SidebarItem = {
+  label: string;
+  href?: string;
+  icon: LucideIcon;
+  /** true = active only on the exact path (home, dashboard root) */
+  exact?: boolean;
+  children?: SidebarItem[];
+};
+
+type DashboardSidebarProps = {
+  items: SidebarItem[];
+  onNavigate?: () => void;
+  onLogout?: () => void;
+};
+
+const baseItem =
+  "flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm transition-colors";
+const activeItem = "bg-white font-semibold text-brand-orange";
+const idleItem = "text-white hover:bg-white/10";
+
+export function DashboardSidebar({
+  items,
+  onNavigate,
+  onLogout,
+}: DashboardSidebarProps) {
+  const pathname = usePathname();
+  const [expandedItems, setExpandedItems] = useState<string[]>([]);
+
+  const isActive = (item: SidebarItem) => {
+    const { href, exact } = item;
+    if (!href || href === "#") return false;
+    if (exact) return pathname === href;
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  const toggleItem = (label: string) => {
+    setExpandedItems((prev) =>
+      prev.includes(label)
+        ? prev.filter((item) => item !== label)
+        : [...prev, label]
+    );
+  };
+
+  return (
+    <aside className="flex h-full w-64 shrink-0 flex-col bg-brand-navy text-white lg:bg-transparent">
+      {/* Logo */}
+      <div className="flex h-24 shrink-0 items-center justify-center">
+        <Image src={logo} alt="سومتك" priority className="h-15 w-auto" />
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">        {items.map((item) => {
+          const Icon = item.icon;
+          const hasChildren = Boolean(item.children?.length);
+          const hasActiveChild = item.children?.some(isActive);
+          const isExpanded =
+            expandedItems.includes(item.label) || Boolean(hasActiveChild);
+
+          return (
+            <div key={item.label}>
+              {hasChildren ? (
+                <button
+                  type="button"
+                  onClick={() => toggleItem(item.label)}
+                  aria-expanded={isExpanded}
+                  className={`${baseItem} justify-between ${
+                  hasActiveChild
+                    ? activeItem
+                    : isExpanded
+                      ? "bg-white/10 text-white"
+                      : idleItem
+                }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <Icon size={18} />
+                    {item.label}
+                  </span>
+                  {isExpanded ? (
+                    <ChevronUp size={16} />
+                  ) : (
+                    <ChevronDown size={16} />
+                  )}
+                </button>
+              ) : (
+                <Link
+                  href={item.href ?? "#"}
+                  onClick={onNavigate}
+                  aria-current={isActive(item) ? "page" : undefined}
+                  className={`${baseItem} ${
+                    isActive(item) ? activeItem : idleItem
+                  }`}
+                >
+                  <Icon size={18} />
+                  {item.label}
+                </Link>
+              )}
+
+              {hasChildren && isExpanded && (
+                <div className="mt-1 space-y-1 rounded-xl bg-black/20 p-2">
+                  {item.children?.map((child) => {
+                    const ChildIcon = child.icon;
+                    const childActive = isActive(child);
+
+                    return (
+                      <Link
+                        key={child.label}
+                        href={child.href ?? "#"}
+                        onClick={onNavigate}
+                        aria-current={childActive ? "page" : undefined}
+                        className={`flex items-center gap-3 rounded-lg px-3 py-2 text-xs transition-colors ${
+                          childActive
+                            ? "bg-brand-orange/15 font-semibold text-brand-orange"
+                            : "text-white/80 hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        <ChildIcon size={15} />
+                        {child.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {/* Logout */}
+        <button
+          type="button"
+          onClick={onLogout}
+          className={`${baseItem} ${idleItem}`}
+        >
+          <LogOut size={18} />
+          تسجيل الخروج
+        </button>
+      </nav>
+    </aside>
+  );
+}
+
+// ===== src/features/protected/dashboard/shared/components/export-buttons.tsx =====
+"use client";
+
+import { cn } from "@/lib/utils";
+
+import type { ExportFormat } from "../types/export.types";
+
+type ExportButtonsProps = {
+  onExport: (format: ExportFormat) => void;
+  /** "md" = toolbar buttons, "sm" = small icons inside table rows */
+  size?: "md" | "sm";
+  className?: string;
+};
+
+// XLS first = right side in RTL, same as the Figma.
+const buttons: Array<{ format: ExportFormat; label: string; colorClass: string }> = [
+  { format: "xls", label: "تصدير Excel", colorClass: "bg-[#1D7A45]" },
+  { format: "pdf", label: "تصدير PDF", colorClass: "bg-[#E8262B]" },
+];
+
+const sizeClass = {
+  md: "h-10 w-8 rounded-md text-[9px]",
+  sm: "h-7 w-6 rounded text-[7px]",
+} as const;
+
+export function ExportButtons({
+  onExport,
+  size = "md",
+  className,
+}: ExportButtonsProps) {
+  return (
+    <div className={cn("flex items-center gap-3", className)}>
+      {buttons.map(({ format, label, colorClass }) => (
+        <button
+          key={format}
+          type="button"
+          aria-label={label}
+          title={label}
+          onClick={() => onExport(format)}
+          className={cn(
+            "flex items-center justify-center font-bold uppercase text-white transition-opacity hover:opacity-85",
+            sizeClass[size],
+            colorClass,
+          )}
+        >
+          {format}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ===== src/features/protected/dashboard/shared/config/admin-sidebar.ts =====
+import {
+  Gavel,
+  FileText,
+  Wallet,
+  Users,
+  Building2,
+  FileSpreadsheet,
+  Settings,
+  ShieldCheck,
+  KeyRound,
+} from "lucide-react";
+
+import type { SidebarItem } from "../components/dashboard-sidebar";
+
+// TODO: confirm these routes match your admin-portal folders
+export const adminSidebarItems: SidebarItem[] = [
+  {
+    label: "قائمة المزادات",
+    href: "/admin-portal/auctions",
+    icon: Gavel,
+  },
+  {
+    label: "الفواتير",
+    href: "/admin-portal/invoices",
+    icon: FileText,
+  },
+  {
+    label: "طلبات السحب",
+    href: "/admin-portal/withdrawals",
+    icon: Wallet,
+  },
+  {
+    label: "قائمة الموظفين",
+    href: "/admin-portal/employees",
+    icon: Users,
+  },
+  {
+    label: "قائمة الشركات",
+    href: "/admin-portal/companies",
+    icon: Building2,
+  },
+  {
+    label: "المزايدات",
+    href: "/admin-portal/bids",
+    icon: Gavel,
+  },
+  {
+    label: "البيانات المالية",
+    href: "/admin-portal/financial-data",
+    icon: FileSpreadsheet,
+  },
+  {
+    label: "الإعدادات",
+    icon: Settings,
+    children: [
+      {
+        label: "الامتياز",
+        href: "/admin-portal/settings/privileges",
+        icon: ShieldCheck,
+      },
+      {
+        label: "الصلاحيات",
+        href: "/admin-portal/settings/permissions",
+        icon: KeyRound,
+      },
+    ],
+  },
+];
+
+// ===== src/features/protected/dashboard/shared/config/user-sidebar.ts =====
+import {
+  Home,
+  Command,
+  Heart,
+  Gavel,
+  Wallet,
+  ArrowLeftRight,
+  Banknote,
+  FileText,
+  TrendingUp,
+  Settings,
+} from "lucide-react";
+
+import type { SidebarItem } from "../components/dashboard-sidebar";
+
+export const userSidebarItems: SidebarItem[] = [
+  {
+    label: "الرئيسية",
+    href: "/",
+    icon: Home,
+    exact: true,
+  },
+  {
+    label: "لوحة التحكم",
+    href: "/user-portal",
+    icon: Command,
+    exact: true,
+  },
+  {
+    label: "المزادات المسجلة",
+    href: "/user-portal/registered-auctions",
+    icon: Heart,
+  },
+  {
+    label: "محفظتي",
+    icon: Wallet,
+    children: [
+      {
+        label: "العمليات",
+        href: "/user-portal/wallet/transactions",
+        icon: ArrowLeftRight,
+      },
+      {
+        label: "طلبات السحب",
+        href: "/user-portal/wallet/withdrawals",
+        icon: Banknote,
+      },
+      {
+        label: "الفواتير",
+        href: "/user-portal/wallet/invoices",
+        icon: FileText,
+      },
+    ],
+  },
+  {
+    label: "سوماتي الحالية",
+    href: "/user-portal/current-bids",
+    icon: TrendingUp,
+  },
+  {
+    label: "مزاداتي",
+    href: "/user-portal/my-auctions",
+    icon: Gavel,
+  },
+  {
+    label: "الإعدادات",
+    href: "/user-portal/settings",
+    icon: Settings,
+  },
+];
+
+// ===== src/features/protected/dashboard/shared/types/export.types.ts =====
+export type ExportFormat = "pdf" | "xls";
+
+// ===== src/features/protected/dashboard/shared/types/pagination.types.ts =====
+export type PaginatedResult<T> = {
+  items: T[];
+  page: number;
+  pageCount: number;
+  total: number;
+};
+
+// ===== src/app/globals.css =====
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --animate-marquee: marquee 30s linear infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+}
+
+
+/* @keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  animation: marquee 30s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+} */
+
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* brand colors */
+  --color-brand-navy: #1B205B;
+  --color-brand-orange: #F5821F;
+
+  /* add ibm & giest fonts */
+  --font-sans: var(--font-ibm-plex-arabic), var(--font-geist-sans), sans-serif;
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+// ===== src/app/layout.tsx =====
+
+import { Geist, Geist_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
+import "./globals.css";
+
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist-sans",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+});
+
+const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ibm-plex-arabic",
+});
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="ar"
+      dir="rtl"
+      className={`${geist.variable} ${geistMono.variable} ${ibmPlexSansArabic.variable}`}
+    >
+      <body>{children}</body>
+    </html>
+  );
+}
+
+
+// ===== src/core/api/api-client.ts =====
+
+// ===== src/core/api/api-error.ts =====
+
+// ===== src/core/api/endpoints.ts =====
+
+// ===== src/core/auth/auth-client.ts =====
+
+// ===== src/core/auth/auth-config.ts =====
+
+// ===== src/lib/utils.ts =====
+export { cn } from "cn"
+
+
+// ===== src/shared/components/shadcn-ui/button.tsx =====
+import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "cn"
+import { Slot } from "radix-ui"
+
+const buttonVariants = cva(
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        outline:
+          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+        ghost:
+          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+        destructive:
+          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+        link: "text-primary underline-offset-4 hover:underline",
+      },
+      size: {
+        default:
+          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        icon: "size-8",
+        "icon-xs":
+          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm":
+          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
+        "icon-lg": "size-9",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+)
+
+function Button({
+  className,
+  variant = "default",
+  size = "default",
+  asChild = false,
+  ...props
+}: React.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean
+  }) {
+  const Comp = asChild ? Slot.Root : "button"
+
+  return (
+    <Comp
+      data-slot="button"
+      data-variant={variant}
+      data-size={size}
+      className={cn(buttonVariants({ variant, size, className }))}
+      {...props}
+    />
+  )
+}
+
+export { Button, buttonVariants }
+
+
+// ===== src/shared/components/shadcn-ui/input.tsx =====
+import * as React from "react"
+import { cn } from "cn"
+
+function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+  return (
+    <input
+      type={type}
+      data-slot="input"
+      className={cn(
+        "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+export { Input }
+
+
+// ===== src/shared/components/shadcn-ui/label.tsx =====
+"use client"
+
+import * as React from "react"
+import { cn } from "cn"
+import { Label as LabelPrimitive } from "radix-ui"
+
+function Label({
+  className,
+  ...props
+}: React.ComponentProps<typeof LabelPrimitive.Root>) {
+  return (
+    <LabelPrimitive.Root
+      data-slot="label"
+      className={cn(
+        "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+export { Label }
+

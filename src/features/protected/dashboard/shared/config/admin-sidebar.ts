@@ -30,8 +30,8 @@ export const adminSidebarItems: SidebarItem[] = [
     icon: Wallet,
   },
   {
-    label: "قائمة الموظفين",
-    href: "/admin-portal/employees",
+    label: "قائمة المستخدمين",
+    href: "/admin-portal/users",
     icon: Users,
   },
   {
