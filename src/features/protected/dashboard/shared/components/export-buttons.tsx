@@ -6,6 +6,8 @@ import type { ExportFormat } from "../types/export.types";
 
 type ExportButtonsProps = {
   onExport: (format: ExportFormat) => void;
+  /** "md" = toolbar buttons, "sm" = small icons inside table rows */
+  size?: "md" | "sm";
   className?: string;
 };
 
@@ -15,7 +17,16 @@ const buttons: Array<{ format: ExportFormat; label: string; colorClass: string }
   { format: "pdf", label: "تصدير PDF", colorClass: "bg-[#E8262B]" },
 ];
 
-export function ExportButtons({ onExport, className }: ExportButtonsProps) {
+const sizeClass = {
+  md: "h-10 w-8 rounded-md text-[9px]",
+  sm: "h-7 w-6 rounded text-[7px]",
+} as const;
+
+export function ExportButtons({
+  onExport,
+  size = "md",
+  className,
+}: ExportButtonsProps) {
   return (
     <div className={cn("flex items-center gap-3", className)}>
       {buttons.map(({ format, label, colorClass }) => (
@@ -26,7 +37,8 @@ export function ExportButtons({ onExport, className }: ExportButtonsProps) {
           title={label}
           onClick={() => onExport(format)}
           className={cn(
-            "flex h-10 w-8 items-center justify-center rounded-md text-[9px] font-bold uppercase text-white transition-opacity hover:opacity-85",
+            "flex items-center justify-center font-bold uppercase text-white transition-opacity hover:opacity-85",
+            sizeClass[size],
             colorClass,
           )}
         >
