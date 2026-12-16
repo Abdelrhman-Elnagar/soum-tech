@@ -1,7 +1,7 @@
 import type {
   LookupItem,
   LookupNameValues,
-} from "../../../shared/types/lookup.types";
+} from "../../../../shared/types/lookup.types";
 
 export type Permission = LookupItem;
 

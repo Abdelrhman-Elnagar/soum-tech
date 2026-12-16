@@ -10,8 +10,8 @@ import {
   DashboardModalShell,
   fieldInputClass,
   fieldLabelClass,
-} from "../../../shared/components/dashboard-modal";
-import { LookupNameFields } from "../../../shared/components/lookup-name-fields";
+} from "../../shared/components/dashboard-modal";
+import { LookupNameFields } from "../../shared/components/lookup-name-fields";
 import { PermissionFormModal } from "../../permissions/components/permission-form-modal";
 import { createPermission } from "../../permissions/services/permissions-admin.service";
 

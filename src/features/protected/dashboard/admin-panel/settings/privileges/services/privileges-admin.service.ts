@@ -1,7 +1,7 @@
 import { privilegesMock } from "../data/privileges.mock";
 
-import type { ExportFormat } from "../../../shared/types/export.types";
-import type { PaginatedResult } from "../../../shared/types/pagination.types";
+import type { ExportFormat } from "../../../../shared/types/export.types";
+import type { PaginatedResult } from "../../../../shared/types/pagination.types";
 import type { Privilege, PrivilegeFormValues } from "../types/privilege.types";
 
 // Mock service - سيتم استبداله بالـ Backend API لاحقًا (نفس الـ signatures).

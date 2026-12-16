@@ -17,7 +17,7 @@ type LookupTableProps<T extends LookupItem> = {
 };
 
 const th = "px-4 py-3 text-start text-xs font-medium text-gray-600";
-const td = "px-4 py-5 text-sm text-[#101D3A]";
+const td = "px-4 py-5 text-sm text-[#101D3A] break-words";
 const iconButton =
   "rounded-lg p-1.5 text-gray-600 transition-colors hover:bg-gray-100";
 
@@ -32,7 +32,7 @@ export function LookupTable<T extends LookupItem>({
 }: LookupTableProps<T>) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse">
+      <table className="w-full min-w-[640px] table-fixed border-collapse">
         <thead className="bg-gray-100/70">
           <tr>
             <th className={`${th} ps-6`}>{idHeader}</th>
@@ -60,7 +60,7 @@ export function LookupTable<T extends LookupItem>({
               <td className={td}>{item.nameEn}</td>
               <td className={`${td} pe-6`}>
                 {/* Edit first = right side in RTL, trash on its left (Figma). */}
-                <div className="flex items-center gap-4">
+                <div className="flex items-center justify-end gap-4">
                   <button
                     type="button"
                     aria-label={`${editLabel} ${item.nameAr}`}

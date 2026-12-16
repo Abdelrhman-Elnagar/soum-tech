@@ -2,9 +2,9 @@
 
 import { Plus } from "lucide-react";
 
-import { ExportButtons } from "./export-buttons";
+import { ExportButtons } from "../../../../shared/components/export-buttons";
 
-import type { ExportFormat } from "../types/export.types";
+import type { ExportFormat } from "../../../../shared/types/export.types";
 
 type LookupToolbarProps = {
   title: string;

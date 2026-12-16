@@ -2,9 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 
-import { ConfirmDeleteModal } from "../../../shared/components/confirm-delete-modal";
-import { LookupTable } from "../../../shared/components/lookup-table";
-import { LookupToolbar } from "../../../shared/components/lookup-toolbar";
+import { ConfirmDeleteModal } from "../../shared/components/confirm-delete-modal";
+import { LookupTable } from "../../shared/components/lookup-table";
+import { LookupToolbar } from "../../shared/components/lookup-toolbar";
 import {
   createPermission,
   deletePermission,

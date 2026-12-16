@@ -1,7 +1,7 @@
 import { permissionsMock } from "../data/permissions.mock";
 
-import type { ExportFormat } from "../../../shared/types/export.types";
-import type { PaginatedResult } from "../../../shared/types/pagination.types";
+import type { ExportFormat } from "../../../../shared/types/export.types";
+import type { PaginatedResult } from "../../../../shared/types/pagination.types";
 import type {
   Permission,
   PermissionFormValues,

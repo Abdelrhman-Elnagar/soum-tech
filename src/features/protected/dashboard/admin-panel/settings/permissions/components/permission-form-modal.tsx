@@ -5,8 +5,8 @@ import { useState } from "react";
 import {
   DashboardModalActions,
   DashboardModalShell,
-} from "../../../shared/components/dashboard-modal";
-import { LookupNameFields } from "../../../shared/components/lookup-name-fields";
+} from "../../shared/components/dashboard-modal";
+import { LookupNameFields } from "../../shared/components/lookup-name-fields";
 
 import type { Permission, PermissionFormValues } from "../types/permission.types";
 
