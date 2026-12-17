@@ -1,3 +1,5 @@
+import { OverviewPage } from "@/features/protected/dashboard/user-panel/overview/components/overview-page";
+
 export default function UserPortalPage() {
-  return <h1>مرحبًا بك في بوابة المستخدم</h1>;
+  return <OverviewPage />;
 }
