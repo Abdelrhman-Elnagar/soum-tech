@@ -20,8 +20,67 @@ type UsersTableProps = {
 
 const th = "px-4 py-3 text-start text-xs font-medium text-gray-600";
 const td = "px-4 py-5 text-sm text-[#101D3A]";
-const checkbox =
-  "size-5 cursor-pointer rounded border-gray-300 accent-[#EEA820]";
+
+type CustomCheckboxProps = {
+  checked: boolean;
+  indeterminate?: boolean;
+  onChange: () => void;
+  ariaLabel: string;
+  inputRef?: React.RefObject<HTMLInputElement | null>;
+};
+
+function CustomCheckbox({
+  checked,
+  indeterminate = false,
+  onChange,
+  ariaLabel,
+  inputRef,
+}: CustomCheckboxProps) {
+  const isActive = checked || indeterminate;
+
+  return (
+    <label className="relative inline-flex size-5 cursor-pointer items-center justify-center align-middle">
+      <input
+        ref={inputRef}
+        type="checkbox"
+        checked={checked}
+        onChange={onChange}
+        aria-label={ariaLabel}
+        className="peer sr-only"
+      />
+      <span
+        aria-hidden="true"
+        className={`flex size-5 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#EEA820]/50 ${
+          isActive
+            ? "border-[#EEA820] bg-[#EEA820] text-white"
+            : "border-gray-300 bg-white hover:border-[#EEA820]/70"
+        }`}
+      >
+        {indeterminate ? (
+          <svg
+            viewBox="0 0 12 12"
+            className="size-3 stroke-current stroke-[2.2]"
+            fill="none"
+          >
+            <path d="M2.5 6h7" strokeLinecap="round" />
+          </svg>
+        ) : checked ? (
+          <svg
+            viewBox="0 0 12 12"
+            className="size-3 stroke-current stroke-[2.2]"
+            fill="none"
+          >
+            <path
+              d="M2.5 6.2L4.8 8.5L9.5 3.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        ) : null}
+      </span>
+    </label>
+  );
+}
 
 export function UsersTable({
   users,
@@ -36,14 +95,14 @@ export function UsersTable({
 
   const selectedCount = users.filter((user) => selectedIds.has(user.id)).length;
   const allSelected = users.length > 0 && selectedCount === users.length;
+  const isIndeterminate = selectedCount > 0 && !allSelected;
 
   // "indeterminate" can only be set from JS.
   useEffect(() => {
     if (headerCheckboxRef.current) {
-      headerCheckboxRef.current.indeterminate =
-        selectedCount > 0 && !allSelected;
+      headerCheckboxRef.current.indeterminate = isIndeterminate;
     }
-  }, [selectedCount, allSelected]);
+  }, [isIndeterminate]);
 
   return (
     <div className="overflow-x-auto">
@@ -51,17 +110,23 @@ export function UsersTable({
         <thead className="bg-gray-100/70">
           <tr>
             <th className={`${th} ps-6`}>
-              <label className="flex cursor-pointer items-center gap-3">
-                <input
-                  ref={headerCheckboxRef}
-                  type="checkbox"
+              <div className="flex items-center gap-3">
+                <CustomCheckbox
+                  inputRef={headerCheckboxRef}
                   checked={allSelected}
+                  indeterminate={isIndeterminate}
                   onChange={onToggleAll}
-                  aria-label="تحديد كل مستخدمي الصفحة"
-                  className={checkbox}
+                  ariaLabel="تحديد كل مستخدمي الصفحة"
                 />
-                {selectedCount > 0 && <span>اختر الصفحة</span>}
-              </label>
+                {selectedCount > 0 && (
+                  <span
+                    onClick={onToggleAll}
+                    className="cursor-pointer select-none"
+                  >
+                    اختر الصفحة
+                  </span>
+                )}
+              </div>
             </th>
             <th className={th}>اسم المستخدم</th>
             <th className={th}>رقم الجوال</th>
@@ -92,12 +157,10 @@ export function UsersTable({
                 }`}
               >
                 <td className={`${td} ps-6`}>
-                  <input
-                    type="checkbox"
+                  <CustomCheckbox
                     checked={isSelected}
                     onChange={() => onToggle(user.id)}
-                    aria-label={`تحديد ${name}`}
-                    className={checkbox}
+                    ariaLabel={`تحديد ${name}`}
                   />
                 </td>
                 <td className={td}>{name}</td>
