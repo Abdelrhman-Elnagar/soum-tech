@@ -15,17 +15,20 @@ import { userSidebarItems } from "../config/user-sidebar";
 import { adminSidebarItems } from "../config/admin-sidebar";
 
 import type { ReactNode } from "react";
+import type { DashboardUserSummary } from "../types/user-summary.types";
 
 type DashboardShellProps = {
   children: ReactNode;
   sidebarType: "user" | "admin";
   title: string;
+  userSummary?: DashboardUserSummary;
 };
 
 export function DashboardShell({
   children,
   sidebarType,
   title,
+  userSummary,
 }: DashboardShellProps) {
   // Mobile: sidebar slides in over the page. Desktop: sidebar collapses away.
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -85,7 +88,7 @@ export function DashboardShell({
           </button>
 
           <div className="min-w-0 flex-1">
-            <DashboardHeader title={title} />
+            <DashboardHeader title={title} user={userSummary} />
           </div>
         </div>
 
