@@ -1,7 +1,11 @@
 import { getAuctions } from "@/features/website/auction/services/auction.service";
 import type { Auction } from "@/features/website/auction/types/auction.types";
 
-import type { AuctionAssetsPage } from "../types/auction-asset.types";
+import type {
+  AssetsExportFormat,
+  AssetsView,
+  AuctionAssetsPage,
+} from "../types/auction-asset.types";
 import { buildAuctionAssets } from "./auction-asset.mock";
 
 export async function getAuctionById(id: string): Promise<Auction | null> {
@@ -26,4 +30,13 @@ export async function getAuctionAssetsPage(
     totalPages,
     currentPage,
   };
+}
+
+export async function exportAuctionAssets(
+  auctionId: string,
+  format: AssetsExportFormat,
+  view: AssetsView,
+): Promise<void> {
+  // TODO: replace with the real export endpoint (download the file)
+  console.log("Export auction assets:", { auctionId, format, view });
 }

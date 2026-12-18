@@ -1,0 +1,1758 @@
+﻿
+===== src\features\website\auction-details\components\asset-card.tsx =====
+
+
+import Image from "next/image";
+import Link from "next/link";
+
+import type { Asset } from "../types/asset.types";
+
+type AssetCardProps = {
+  asset: Asset;
+  auctionId: string;
+};
+
+export function AssetCard({ asset, auctionId }: AssetCardProps) {
+  return (
+    <Link
+      href={`/auctions/${auctionId}/assets/${asset.id}`}
+      className="block overflow-hidden rounded-xl border border-gray-200 bg-white transition-shadow hover:shadow-md"
+    >
+      <div className="relative aspect-[16/10]">
+        <Image
+          src={asset.image}
+          alt={asset.title}
+          fill
+          className="object-cover"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        />
+      </div>
+
+      <div className="space-y-4 p-4">
+        <h3 className="font-bold text-[#101D3A]">
+          {asset.title}
+        </h3>
+
+        <p className="text-sm text-gray-500">{asset.location}</p>
+
+        <div className="grid grid-cols-2 gap-3 border-t border-gray-100 pt-4">
+          <div>
+            <p className="text-xs text-gray-500">المساحة</p>
+            <p className="mt-1 text-sm font-semibold">{asset.area} م²</p>
+          </div>
+
+          <div>
+            <p className="text-xs text-gray-500">السعر الابتدائي</p>
+            <p className="mt-1 text-sm font-semibold text-[#EEA820]">
+              {asset.startingPrice.toLocaleString("ar-SA")} ر.س
+            </p>
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+
+===== src\features\website\auction-details\components\asset-status.tsx =====
+
+import { AuctionCountdown } from "@/features/website/auction/components/auction-countdown";
+import { AuctionSchedule } from "@/features/website/auction/components/auction-schedule";
+
+import type { AuctionAsset } from "../types/auction-asset.types";
+
+export function AssetStatus({ asset }: { asset: AuctionAsset }) {
+  switch (asset.status) {
+    case "ongoing":
+      return <AuctionCountdown endDate={asset.endDate} variant="plain" />;
+
+    case "upcoming":
+      return <AuctionSchedule startDate={asset.startDate} />;
+
+    default:
+      return (
+        <span className="flex h-8 w-full items-center justify-center rounded-full bg-[#E2531F] px-4 text-[11px] font-semibold text-white">
+          مزاد منتهي
+        </span>
+      );
+  }
+}
+
+
+===== src\features\website\auction-details\components\asset-table-row.tsx =====
+
+
+import Image from "next/image";
+import Link from "next/link";
+
+import type { Asset } from "../types/asset.types";
+
+type AssetTableRowProps = {
+  asset: Asset;
+  auctionId: string;
+};
+
+export function AssetTableRow({
+  asset,
+  auctionId,
+}: AssetTableRowProps) {
+  return (
+    <tr className="border-b border-gray-100 last:border-0">
+      <td className="px-4 py-4">
+        <Link
+          href={`/auctions/${auctionId}/assets/${asset.id}`}
+          className="flex items-center gap-3 hover:opacity-80"
+        >
+          <div className="relative size-16 shrink-0 overflow-hidden rounded-lg">
+            <Image
+              src={asset.image}
+              alt={asset.title}
+              fill
+              sizes="64px"
+              className="object-cover"
+            />
+          </div>
+
+          <span className="font-semibold text-[#101D3A]">
+            {asset.title}
+          </span>
+        </Link>
+      </td>
+
+      <td className="px-4 py-4 text-sm text-gray-600">
+        {asset.location}
+      </td>
+
+      <td className="px-4 py-4 text-sm text-gray-600">
+        {asset.area.toLocaleString("ar-SA")} م²
+      </td>
+
+      <td className="px-4 py-4 text-sm font-semibold">
+        {asset.startingPrice.toLocaleString("ar-SA")} ر.س
+      </td>
+
+      <td className="px-4 py-4 text-sm text-gray-600">
+        {asset.marketPrice.toLocaleString("ar-SA")} ر.س
+      </td>
+    </tr>
+  );
+}
+
+
+===== src\features\website\auction-details\components\assets-cards.tsx =====
+
+import Image from "next/image";
+import Link from "next/link";
+import { MapPin, Ruler } from "lucide-react";
+
+import infathLogo from "@/assets/logos/infath-logo.svg";
+
+import type { AuctionAsset } from "../types/auction-asset.types";
+import { formatArea, formatPrice } from "../utils/asset-format";
+import { AssetStatus } from "./asset-status";
+
+function AssetCard({ asset }: { asset: AuctionAsset }) {
+  const href = `/auctions/${asset.auctionId}/assets/${asset.id}`;
+
+  return (
+    <article className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-2.5 shadow-[0_2px_14px_rgba(16,29,58,0.08)] sm:flex-row">
+      {/* Image */}
+      <Link
+        href={href}
+        aria-label={`عرض ${asset.name}`}
+        className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-gray-100 sm:aspect-auto sm:min-h-[170px] sm:w-[38%] sm:shrink-0"
+      >
+        <Image
+          src={asset.image}
+          alt={asset.name}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1280px) 25vw, 16vw"
+          className="object-cover"
+        />
+
+        <span className="absolute left-2 top-2 rounded-md bg-white/90 p-1">
+          <Image src={infathLogo} alt="" className="h-4 w-auto" />
+        </span>
+
+        <span className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-black/45 px-2 py-1 text-[10px] text-white">
+          <MapPin size={11} aria-hidden="true" className="shrink-0" />
+          <span className="truncate">{asset.city}</span>
+        </span>
+      </Link>
+
+      {/* Info */}
+      <div className="flex min-w-0 flex-1 flex-col gap-2.5 py-1">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="truncate text-xs font-bold text-[#101D3A]">
+            {asset.name}
+          </h3>
+
+          <p
+            dir="ltr"
+            className="flex shrink-0 items-center gap-1 text-[10px] text-gray-500"
+          >
+            <Ruler size={12} aria-hidden="true" className="text-[#EEA820]" />
+            {formatArea(asset.area)}م²
+          </p>
+        </div>
+
+        <div>
+          <p className="text-[10px] font-bold text-[#101D3A]">
+            سعر السوم الحالي
+          </p>
+          <p className="mt-0.5 text-xs font-bold tabular-nums text-[#E2531F]">
+            {formatPrice(asset.currentPrice)} ر.س
+          </p>
+          <p className="text-[10px] text-gray-400">
+            ({formatPrice(asset.pricePerMeter)} ر.س للمتر)
+          </p>
+        </div>
+
+        <AssetStatus asset={asset} />
+
+        <div className="mt-auto flex items-center justify-between gap-2">
+          <p className="min-w-0 text-[10px] text-gray-500">
+            عدد السومات
+            <span className="block font-bold text-[#EEA820]">
+              {asset.bidsCount} مزاد
+            </span>
+          </p>
+
+          <Link
+            href={href}
+            className="shrink-0 rounded-md bg-[#EEA820] px-4 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-[#d9930c]"
+          >
+            تفاصيل المزاد
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function AssetCards({ assets }: { assets: AuctionAsset[] }) {
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {assets.map((asset) => (
+        <AssetCard key={asset.id} asset={asset} />
+      ))}
+    </div>
+  );
+}
+
+
+===== src\features\website\auction-details\components\assets-content.tsx =====
+
+
+"use client";
+
+import { useState } from "react";
+
+import type { Asset, AssetViewMode } from "../types/asset.types";
+import { AssetsToolbar } from "./assets-toolbar";
+import { AssetsGrid } from "./assets-grid";
+import { AssetsTable } from "./assets-table";
+
+type AssetsContentProps = {
+  assets: Asset[];
+  auctionId: string;
+};
+
+export function AssetsContent({
+  assets,
+  auctionId,
+}: AssetsContentProps) {
+  const [viewMode, setViewMode] = useState<AssetViewMode>("list");
+
+  return (
+    <div>
+      <AssetsToolbar
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+      />
+
+      {viewMode === "grid" ? (
+        <AssetsGrid
+          assets={assets}
+          auctionId={auctionId}
+        />
+      ) : (
+        <AssetsTable
+          assets={assets}
+          auctionId={auctionId}
+        />
+      )}
+    </div>
+  );
+}
+
+
+===== src\features\website\auction-details\components\assets-grid.tsx =====
+
+
+import type { Asset } from "../types/asset.types";
+import { AssetCard } from "./asset-card";
+
+type AssetsGridProps = {
+  assets: Asset[];
+  auctionId: string;
+};
+
+export function AssetsGrid({ assets, auctionId }: AssetsGridProps) {
+  return (
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {assets.map((asset) => (
+        <AssetCard
+          key={asset.id}
+          asset={asset}
+          auctionId={auctionId}
+        />
+      ))}
+    </div>
+  );
+}
+
+
+===== src\features\website\auction-details\components\assets-pagination.tsx =====
+
+
+import Link from "next/link";
+
+type AssetsPaginationProps = {
+  auctionId: string;
+  currentPage: number;
+  totalPages: number;
+};
+
+export function AssetsPagination({
+  auctionId,
+  currentPage,
+  totalPages,
+}: AssetsPaginationProps) {
+  if (totalPages <= 1) return null;
+
+  const basePath = `/auctions/${auctionId}/assets`;
+
+  return (
+    <nav
+      aria-label="التنقل بين صفحات الأصول"
+      className="mt-8 flex items-center justify-center gap-2"
+    >
+      {currentPage > 1 ? (
+        <Link
+          href={`${basePath}?page=${currentPage - 1}`}
+          className="rounded-lg border px-4 py-2 text-sm hover:bg-gray-50"
+        >
+          السابق
+        </Link>
+      ) : (
+        <span className="rounded-lg border px-4 py-2 text-sm text-gray-300">
+          السابق
+        </span>
+      )}
+
+      {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+        (page) => (
+          <Link
+            key={page}
+            href={`${basePath}?page=${page}`}
+            aria-current={currentPage === page ? "page" : undefined}
+            className={`flex size-9 items-center justify-center rounded-lg text-sm ${
+              currentPage === page
+                ? "bg-[#101D3A] text-white"
+                : "border text-gray-600 hover:bg-gray-50"
+            }`}
+          >
+            {page}
+          </Link>
+        ),
+      )}
+
+      {currentPage < totalPages ? (
+        <Link
+          href={`${basePath}?page=${currentPage + 1}`}
+          className="rounded-lg border px-4 py-2 text-sm hover:bg-gray-50"
+        >
+          التالي
+        </Link>
+      ) : (
+        <span className="rounded-lg border px-4 py-2 text-sm text-gray-300">
+          التالي
+        </span>
+      )}
+    </nav>
+  );
+}
+
+
+===== src\features\website\auction-details\components\assets-table.tsx =====
+
+
+import type { Asset } from "../types/asset.types";
+import { AssetTableRow } from "./asset-table-row";
+
+type AssetsTableProps = {
+  assets: Asset[];
+  auctionId: string;
+};
+
+export function AssetsTable({
+  assets,
+  auctionId,
+}: AssetsTableProps) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+      <table className="w-full min-w-[750px] text-right">
+        <thead className="bg-gray-50 text-sm text-gray-600">
+          <tr>
+            <th className="px-4 py-4 font-semibold">العقار</th>
+            <th className="px-4 py-4 font-semibold">الموقع</th>
+            <th className="px-4 py-4 font-semibold">المساحة</th>
+            <th className="px-4 py-4 font-semibold">السعر الابتدائي</th>
+            <th className="px-4 py-4 font-semibold">القيمة السوقية</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {assets.map((asset) => (
+            <AssetTableRow
+              key={asset.id}
+              asset={asset}
+              auctionId={auctionId}
+            />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+
+===== src\features\website\auction-details\components\assets-toolbar.tsx =====
+
+
+"use client";
+
+import { LayoutGrid, List } from "lucide-react";
+
+import type { AssetViewMode } from "../types/asset.types";
+
+type AssetsToolbarProps = {
+  viewMode: AssetViewMode;
+  onViewModeChange: (mode: AssetViewMode) => void;
+};
+
+export function AssetsToolbar({
+  viewMode,
+  onViewModeChange,
+}: AssetsToolbarProps) {
+  return (
+    <div className="mb-6 flex items-center justify-between gap-4">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => onViewModeChange("grid")}
+          aria-label="عرض البطاقات"
+          aria-pressed={viewMode === "grid"}
+          className={`rounded-lg p-2 transition-colors ${
+            viewMode === "grid"
+              ? "bg-[#101D3A] text-white"
+              : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+          }`}
+        >
+          <LayoutGrid size={20} />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onViewModeChange("list")}
+          aria-label="عرض القائمة"
+          aria-pressed={viewMode === "list"}
+          className={`rounded-lg p-2 transition-colors ${
+            viewMode === "list"
+              ? "bg-[#101D3A] text-white"
+              : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+          }`}
+        >
+          <List size={20} />
+        </button>
+      </div>
+
+      <div className="flex items-center gap-2">
+        {/* PDF and Excel export actions will be implemented later */}
+      </div>
+    </div>
+  );
+}
+
+
+===== src\features\website\auction-details\components\auction-assets-page.tsx =====
+
+
+import { getAuctionAssetsPage } from "../services/auction-assets.service";
+import { AuctionSummary } from "./auction-summary";
+import { AssetsContent } from "./assets-content";
+import { AssetsPagination } from "./assets-pagination";
+
+type AuctionAssetsPageProps = {
+  auctionId: string;
+  page: number;
+};
+
+export async function AuctionAssetsPage({
+  auctionId,
+  page,
+}: AuctionAssetsPageProps) {
+  const result = await getAuctionAssetsPage(auctionId, page);
+
+  return (
+    <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-10">
+      <h1 className="mb-6 text-2xl font-bold text-[#101D3A]">
+        المزادات
+      </h1>
+
+      <AuctionSummary
+        title={`مزاد رقم ${auctionId}`}
+        assetsCount={result.total}
+      />
+
+<AssetsContent
+  assets={result.items}
+  auctionId={auctionId}
+/>
+
+      <AssetsPagination
+        auctionId={auctionId}
+        currentPage={result.currentPage}
+        totalPages={result.totalPages}
+      />
+    </section>
+  );
+}
+
+
+===== src\features\website\auction-details\components\auction-details-header.tsx =====
+
+import Image from "next/image";
+import { Building2 } from "lucide-react";
+
+import infathLogo from "@/assets/logos/infath-logo.svg";
+import type { Auction } from "@/features/website/auction/types/auction.types";
+
+export function AuctionDetailsHeader({ auction }: { auction: Auction }) {
+  return (
+    <section className="bg-[#F6F6F8]">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-4 py-6 sm:px-6 lg:px-10">
+        <div className="min-w-0">
+          <h2 className="truncate text-xl font-bold text-[#101D3A]">
+            {auction.title}
+          </h2>
+
+          <p className="mt-2 flex items-center gap-2 text-sm text-gray-500">
+            <Building2
+              size={16}
+              aria-hidden="true"
+              className="shrink-0 text-[#EEA820]"
+            />
+            عدد الأصول
+            <span className="font-bold tabular-nums text-[#E2531F]">
+              ({auction.assetsCount})
+            </span>
+          </p>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-5">
+          {auction.companyLogo && (
+            <Image
+              src={auction.companyLogo}
+              alt="شعار الشركة"
+              className="h-14 w-auto rounded-lg object-contain"
+            />
+          )}
+
+          <Image
+            src={infathLogo}
+            alt="إنفاذ"
+            className="h-10 w-auto object-contain"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
+===== src\features\website\auction-details\components\auction-details-page.tsx =====
+
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+
+import { AuctionsPagination } from "@/features/website/auction/components/auctions-pagination";
+import { parseAuctionPage } from "@/features/website/auction/utils/auction-search-params";
+
+import { getAuctionAssetsPage, getAuctionById } from "../services/auction-details.service";
+import { ASSETS_PAGE_SIZE, parseAssetsView } from "../utils/assets-view";
+import { AssetCards } from "./assets-cards";
+import { AssetsTable } from "./assets-table";
+import { AssetsToolbar } from "./assets-toolbar";
+import { AuctionDetailsHeader } from "./auction-details-header";
+
+export type AuctionDetailsParams = Promise<{ "auction-id": string }>;
+
+export type AuctionDetailsSearchParams = Promise<{
+  view?: string | string[];
+  page?: string | string[];
+}>;
+
+function PageTitle() {
+  return (
+    <section className="mx-auto max-w-[1440px] px-4 pb-8 pt-10 sm:px-6 sm:pt-14 lg:px-10">
+      <h1 className="text-2xl font-bold text-[#101D3A]">المزادات</h1>
+      <div className="mt-2 h-[3px] w-7 rounded-full bg-[#EEA820]" />
+    </section>
+  );
+}
+
+function DetailsSkeleton() {
+  return (
+    <>
+      <div className="h-[110px] animate-pulse bg-gray-100" />
+
+      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">
+        <div className="mb-6 h-10 w-64 animate-pulse rounded-lg bg-gray-100" />
+        <div className="h-[420px] animate-pulse rounded-xl bg-gray-100" />
+      </div>
+    </>
+  );
+}
+
+async function AuctionDetailsContent({
+  params,
+  searchParams,
+}: {
+  params: AuctionDetailsParams;
+  searchParams: AuctionDetailsSearchParams;
+}) {
+  const [{ "auction-id": auctionId }, { view: rawView, page: rawPage }] =
+    await Promise.all([params, searchParams]);
+
+  const auction = await getAuctionById(auctionId);
+
+  if (!auction) notFound();
+
+  const view = parseAssetsView(rawView);
+  const result = await getAuctionAssetsPage(
+    auction,
+    parseAuctionPage(rawPage),
+    ASSETS_PAGE_SIZE[view],
+  );
+  const basePath = `/auctions/${auction.id}/assets`;
+
+  return (
+    <>
+      <AuctionDetailsHeader auction={auction} />
+
+      <section className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">
+        <AssetsToolbar view={view} basePath={basePath} />
+
+        {result.items.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-gray-300 py-12 text-center">
+            <p className="text-sm text-gray-500">
+              لا توجد أصول في هذا المزاد حاليًا.
+            </p>
+          </div>
+        ) : view === "cards" ? (
+          <AssetCards assets={result.items} />
+        ) : (
+          <AssetsTable assets={result.items} />
+        )}
+
+        <AuctionsPagination
+          currentPage={result.currentPage}
+          totalPages={result.totalPages}
+          basePath={basePath}
+          query={{ view }}
+        />
+      </section>
+    </>
+  );
+}
+
+export function AuctionDetailsPage({
+  params,
+  searchParams,
+}: {
+  params: AuctionDetailsParams;
+  searchParams: AuctionDetailsSearchParams;
+}) {
+  return (
+    <>
+      <PageTitle />
+
+      <Suspense fallback={<DetailsSkeleton />}>
+        <AuctionDetailsContent params={params} searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+
+===== src\features\website\auction-details\components\auction-summary.tsx =====
+
+
+type AuctionSummaryProps = {
+  title: string;
+  assetsCount: number;
+};
+
+export function AuctionSummary({
+  title,
+  assetsCount,
+}: AuctionSummaryProps) {
+  return (
+    <section className="mb-6 flex flex-col gap-4 rounded-xl bg-[#F3F4F6] px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 className="text-base font-bold text-[#101D3A]">
+          {title}
+        </h2>
+
+        <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-500">
+          <span className="text-[#EEA820]">▣</span>
+          عدد الأصول
+          <span className="font-bold text-[#E2531F]">
+            ({assetsCount})
+          </span>
+        </p>
+      </div>
+
+      <div className="flex items-center gap-4">
+        {/* Auction organization logos will be added here */}
+      </div>
+    </section>
+  );
+}
+
+
+===== src\features\website\auction-details\services\auction-asset.mock.ts =====
+
+import assetImage from "@/assets/images/auctions/auction-1.png"; // مؤقت: بدّلها بصورة الأصل
+
+import type { Auction } from "@/features/website/auction/types/auction.types";
+
+import type { AuctionAsset } from "../types/auction-asset.types";
+
+export function buildAuctionAssets(auction: Auction): AuctionAsset[] {
+  return Array.from({ length: auction.assetsCount }, (_, index) => {
+    const number = index + 1;
+
+    return {
+      id: `${auction.id}-asset-${String(number).padStart(3, "0")}`,
+      auctionId: auction.id,
+      name: `قطعة ارض رقم ${number}`,
+      city: "حريملاء",
+      thumbnail: assetImage,
+      image: assetImage,
+      area: 325.22,
+      status: auction.status,
+      startDate: auction.startDate,
+      endDate: auction.endDate,
+      currentPrice: 500000000,
+      pricePerMeter: 20,
+      entryDeposit: 2500,
+      bidsCount: auction.status === "upcoming" ? 0 : 12,
+    };
+  });
+}
+
+
+===== src\features\website\auction-details\services\auction-assets.mock.ts =====
+
+
+import auctionImage from "@/assets/images/auctions/auction-1.png";
+
+import type { Asset } from "../types/asset.types";
+
+export const mockAssets: Asset[] = Array.from(
+  { length: 12 },
+  (_, index) => ({
+    id: `asset-${String(index + 1).padStart(3, "0")}`,
+    title: `قطعة أرض رقم ${index + 1}`,
+    image: auctionImage,
+    location: "الدمام - المملكة العربية السعودية",
+    area: 325.22,
+    marketPrice: 500_000_000,
+    startingPrice: 400_000_000,
+  }),
+);
+
+
+===== src\features\website\auction-details\services\auction-assets.service.ts =====
+
+
+import { mockAssets } from "./auction-assets.mock";
+import type { Asset } from "../types/asset.types";
+
+export type AuctionAssetsPageResult = {
+  items: Asset[];
+  total: number;
+  totalPages: number;
+  currentPage: number;
+};
+
+export async function getAuctionAssets(
+  auctionId: string,
+): Promise<Asset[]> {
+  // TODO: Replace mock data with API request using auctionId.
+  void auctionId;
+
+  return mockAssets;
+}
+
+export async function getAuctionAssetsPage(
+  auctionId: string,
+  page: number,
+  pageSize = 8,
+): Promise<AuctionAssetsPageResult> {
+  const assets = await getAuctionAssets(auctionId);
+
+  const total = assets.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const currentPage = Math.min(Math.max(page, 1), totalPages);
+  const start = (currentPage - 1) * pageSize;
+
+  return {
+    items: assets.slice(start, start + pageSize),
+    total,
+    totalPages,
+    currentPage,
+  };
+}
+
+
+===== src\features\website\auction-details\services\auction-details.service.ts =====
+
+import { getAuctions } from "@/features/website/auction/services/auction.service";
+import type { Auction } from "@/features/website/auction/types/auction.types";
+
+import type { AuctionAssetsPage } from "../types/auction-asset.types";
+import { buildAuctionAssets } from "./auction-asset.mock";
+
+export async function getAuctionById(id: string): Promise<Auction | null> {
+  const auctions = await getAuctions();
+
+  return auctions.find((auction) => auction.id === id) ?? null;
+}
+
+export async function getAuctionAssetsPage(
+  auction: Auction,
+  page: number,
+  pageSize: number,
+): Promise<AuctionAssetsPage> {
+  const all = buildAuctionAssets(auction);
+  const totalPages = Math.max(1, Math.ceil(all.length / pageSize));
+  const currentPage = Math.min(Math.max(page, 1), totalPages);
+  const start = (currentPage - 1) * pageSize;
+
+  return {
+    items: all.slice(start, start + pageSize),
+    total: all.length,
+    totalPages,
+    currentPage,
+  };
+}
+
+
+===== src\features\website\auction-details\types\asset.types.ts =====
+
+
+import type { StaticImageData } from "next/image";
+
+export type AssetViewMode = "grid" | "list";
+
+export type Asset = {
+  id: string;
+  title: string;
+  image: StaticImageData | string;
+  location: string;
+  area: number;
+  marketPrice: number;
+  startingPrice: number;
+};
+
+
+===== src\features\website\auction-details\types\auction-asset.types.ts =====
+
+import type { StaticImageData } from "next/image";
+
+import type { AuctionStatus } from "@/features/website/auction/types/auction.types";
+
+export type AuctionAsset = {
+  id: string;
+  auctionId: string;
+  name: string;
+  city: string;
+  thumbnail: StaticImageData | string;
+  image: StaticImageData | string;
+  area: number;
+  status: AuctionStatus;
+  startDate: string;
+  endDate: string;
+  currentPrice: number;
+  pricePerMeter: number;
+  entryDeposit: number;
+  bidsCount: number;
+};
+
+export type AuctionAssetsPage = {
+  items: AuctionAsset[];
+  total: number;
+  totalPages: number;
+  currentPage: number;
+};
+
+export type AssetsView = "list" | "cards";
+
+
+===== src\features\website\auction-details\utils\asset-format.ts =====
+
+const priceFormatter = new Intl.NumberFormat("en-US");
+const areaFormatter = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 2,
+});
+
+// 500000000 -> 500.000.000 (نفس شكل التصميم)
+export function formatPrice(value: number) {
+  return priceFormatter.format(value).replace(/,/g, ".");
+}
+
+export function formatArea(value: number) {
+  return areaFormatter.format(value);
+}
+
+
+===== src\features\website\auction-details\utils\assets-view.ts =====
+
+import type { AssetsView } from "../types/auction-asset.types";
+
+export const ASSETS_PAGE_SIZE: Record<AssetsView, number> = {
+  list: 20,
+  cards: 12,
+};
+
+export function parseAssetsView(value?: string | string[]): AssetsView {
+  const view = Array.isArray(value) ? value[0] : value;
+
+  return view === "cards" ? "cards" : "list";
+}
+
+
+===== src\features\website\auction\components\auction-card.tsx =====
+
+import Image from "next/image";
+import Link from "next/link";
+import { MapPin, Ruler } from "lucide-react";
+
+import type { Auction } from "../types/auction.types";
+import { AuctionCountdown } from "./auction-countdown";
+import { AuctionPrice } from "./auction-price";
+import { AuctionSchedule } from "./auction-schedule";
+
+type AuctionCardProps = {
+  auction: Auction;
+};
+
+const areaFormatter = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 2,
+});
+
+export function AuctionCard({ auction }: AuctionCardProps) {
+  const href = `/auctions/${auction.id}/assets`;
+  const isEnded = auction.status === "ended";
+
+  return (
+    <article className="flex flex-col rounded-2xl border border-gray-100 bg-white p-2.5 shadow-[0_2px_14px_rgba(16,29,58,0.08)]">
+      {/* Image */}
+      <Link
+        href={href}
+        aria-label={`عرض ${auction.title}`}
+        className="group relative block aspect-[5/4] overflow-hidden rounded-xl bg-gray-100"
+      >
+        <Image
+          src={auction.image}
+          alt={auction.title}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          className="object-cover"
+        />
+        {/* <div className="opacity-0 group-hover:opacity-100 transform transition-opacity duration-300 absolute inset-0 bg-black/20" > */}
+        <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300" >
+        <div className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-[#0B2F3A]/70 px-3 py-1.5 text-[11px] text-white backdrop-blur-sm rounded-b-xl">
+          <MapPin size={12} className="shrink-0" />
+          <span className="truncate">{auction.location}</span>
+        </div>
+        </div>
+      </Link>
+
+      {/* Info */}
+      <div className="flex flex-1 flex-col gap-3 px-1 pb-1 pt-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="truncate text-sm font-bold text-[#101D3A]">
+              {auction.title}
+            </h3>
+
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-gray-500">
+              <Ruler size={13} className="shrink-0 text-[#EEA820]" />
+              <span dir="ltr">{areaFormatter.format(auction.area)}م²</span>
+            </p>
+          </div>
+
+          {auction.companyLogo && (
+            <Image
+              src={auction.companyLogo}
+              alt=""
+              aria-hidden="true"
+              className="h-7 w-auto shrink-0 object-contain"
+            />
+          )}
+        </div>
+
+        {/* Status section */}
+        {auction.status === "ongoing" && (
+          <AuctionCountdown endDate={auction.endDate} />
+        )}
+
+        {auction.status === "upcoming" && (
+          <AuctionSchedule startDate={auction.startDate} />
+        )}
+
+        {isEnded && (
+          <div className="flex h-9 items-center justify-center rounded-md bg-[#E2531F] text-xs font-semibold text-white">
+            تم إغلاق المزاد
+          </div>
+        )}
+
+        {/* Bottom row */}
+        <div className="mt-auto flex items-end justify-between gap-3">
+          {isEnded ? (
+            <AuctionPrice
+              price={auction.currentPrice}
+              pricePerMeter={auction.pricePerMeter}
+            />
+          ) : (
+            <div>
+              <p className="text-xs font-bold text-[#101D3A]">عدد الأصول</p>
+              <p className="text-sm font-bold tabular-nums text-[#EEA820]">
+                {auction.assetsCount}
+              </p>
+            </div>
+          )}
+
+          <Link
+            href={href}
+            className="shrink-0 rounded-md bg-[#EEA820] px-4 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-[#d9930c]"
+          >
+            تفاصيل المزاد
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+===== src\features\website\auction\components\auction-countdown.tsx =====
+
+"use client";
+
+import { Fragment, useEffect, useState } from "react";
+
+type AuctionCountdownProps = {
+  endDate: string;
+};
+
+type TimeRemaining = {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+};
+
+function getTimeRemaining(endDate: string): TimeRemaining {
+  const difference = new Date(endDate).getTime() - Date.now();
+
+  if (difference <= 0) {
+    return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+  }
+
+  return {
+    days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+    minutes: Math.floor((difference / (1000 * 60)) % 60),
+    seconds: Math.floor((difference / 1000) % 60),
+  };
+}
+
+function TimeUnit({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="flex min-w-8 flex-col items-center">
+      <span className="text-sm font-bold tabular-nums text-[#101D3A]">
+        {String(value).padStart(2, "0")}
+      </span>
+      <span className="text-[9px] text-gray-500">{label}</span>
+    </div>
+  );
+}
+
+export function AuctionCountdown({ endDate }: AuctionCountdownProps) {
+  const [time, setTime] = useState<TimeRemaining | null>(null);
+
+  useEffect(() => {
+    function updateCountdown() {
+      setTime(getTimeRemaining(endDate));
+    }
+
+    updateCountdown();
+
+    const interval = setInterval(updateCountdown, 1000);
+
+    return () => clearInterval(interval);
+  }, [endDate]);
+
+  if (!time) {
+    return (
+      <div
+        className="h-[46px] animate-pulse rounded-lg bg-gray-100"
+        aria-label="جاري تحميل الوقت المتبقي"
+      />
+    );
+  }
+
+  const units = [
+    { value: time.days, label: "يوم" },
+    { value: time.hours, label: "ساعة" },
+    { value: time.minutes, label: "دقيقة" },
+    { value: time.seconds, label: "ثانية" },
+  ];
+
+  return (
+    <div
+      dir="ltr"
+      className="flex items-center justify-center gap-2 rounded-lg border border-gray-200 px-2 py-1.5"
+      aria-label={`الوقت المتبقي: ${time.days} يوم و${time.hours} ساعة و${time.minutes} دقيقة`}
+    >
+      {units.map((unit, index) => (
+        <Fragment key={unit.label}>
+          {index > 0 && (
+            <span aria-hidden="true" className="pb-3 text-xs text-gray-400">
+              :
+            </span>
+          )}
+          <TimeUnit value={unit.value} label={unit.label} />
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
+===== src\features\website\auction\components\auction-grid.tsx =====
+
+import type { Auction } from "../types/auction.types";
+import { AuctionCard } from "./auction-card";
+
+export function AuctionGrid({ auctions }: { auctions: Auction[] }) {
+  if (auctions.length === 0) {
+    return (
+      <div className="rounded-xl border border-dashed border-gray-300 py-12 text-center">
+        <p className="text-sm text-gray-500">
+          لا توجد مزادات في هذه الفئة حاليًا.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {auctions.map((auction) => (
+        <AuctionCard key={auction.id} auction={auction} />
+      ))}
+    </div>
+  );
+}
+
+===== src\features\website\auction\components\auction-price.tsx =====
+
+type AuctionPriceProps = {
+  price: number;
+  pricePerMeter?: number;
+};
+
+const numberFormatter = new Intl.NumberFormat("en-US");
+
+export function AuctionPrice({ price, pricePerMeter }: AuctionPriceProps) {
+  return (
+    <div className="min-w-0">
+      <p className="text-xs font-bold text-[#101D3A]">سعر السوم الحالي</p>
+
+      <p className="mt-0.5 text-sm font-bold tabular-nums text-[#EEA820]">
+        {numberFormatter.format(price)}{" "}
+        <span className="text-[10px] font-medium text-gray-500">ر.س</span>
+      </p>
+
+      {pricePerMeter !== undefined && (
+        <p className="text-[10px] text-gray-400">
+          ({numberFormatter.format(pricePerMeter)} ر.س للمتر)
+        </p>
+      )}
+    </div>
+  );
+}
+
+===== src\features\website\auction\components\auction-schedule.tsx =====
+
+type AuctionScheduleProps = {
+  startDate: string;
+};
+
+const dateFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "numeric",
+  year: "numeric",
+  timeZone: "Asia/Riyadh",
+});
+
+const timeFormatter = new Intl.DateTimeFormat("en-US", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: true,
+  timeZone: "Asia/Riyadh",
+});
+
+function ScheduleBox({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col items-center gap-0.5 rounded-lg border border-gray-200 px-2 py-1.5">
+      <span className="text-[10px] text-gray-500">{label}</span>
+      <span dir="ltr" className="text-xs font-bold text-[#101D3A]">
+        {value}
+      </span>
+    </div>
+  );
+}
+
+export function AuctionSchedule({ startDate }: AuctionScheduleProps) {
+  const date = new Date(startDate);
+
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <ScheduleBox
+        label="تاريخ فتح المزاد"
+        value={dateFormatter.format(date)}
+      />
+      <ScheduleBox
+        label="وقت فتح المزاد"
+        value={timeFormatter.format(date)}
+      />
+    </div>
+  );
+}
+
+===== src\features\website\auction\components\auction-status-tabs.tsx =====
+
+import Link from "next/link";
+
+import type { AuctionStatus } from "../types/auction.types";
+
+type AuctionStatusTabsProps = {
+  activeTab: AuctionStatus;
+  basePath?: string;
+};
+
+const tabs: { label: string; value: AuctionStatus }[] = [
+  { label: "القائمة", value: "ongoing" },
+  { label: "القادمة", value: "upcoming" },
+  { label: "المنتهي", value: "ended" },
+];
+
+export function AuctionStatusTabs({
+  activeTab,
+  basePath = "/",
+}: AuctionStatusTabsProps) {
+  return (
+    <nav
+      aria-label="تصفية المزادات حسب الحالة"
+      className="mx-auto mb-8 flex w-full max-w-[520px] items-center rounded-full bg-white p-1.5 shadow-[0_4px_20px_rgba(16,29,58,0.1)]"
+    >
+      {tabs.map((tab) => {
+        const isActive = tab.value === activeTab;
+
+        return (
+          <Link
+            key={tab.value}
+            href={`${basePath}?tab=${tab.value}`}
+            scroll={false}
+            aria-current={isActive ? "page" : undefined}
+            className={`flex-1 rounded-full px-4 py-2.5 text-center text-sm font-semibold transition-colors ${
+              isActive
+                ? "bg-[#E2531F] text-white"
+                : "text-[#101D3A] hover:text-[#E2531F]"
+            }`}
+          >
+            {tab.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+===== src\features\website\auction\components\auctions-page.tsx =====
+
+import { Suspense } from "react";
+import Image from "next/image";
+import { Gavel } from "lucide-react";
+
+import infathLogo from "@/assets/logos/infath-logo-invert.svg";
+import regaLogo from "@/assets/logos/rega-logo-invert.png";
+
+import { getAuctionsPage } from "@/features/website/auction/services/auction.service";
+import {
+  parseAuctionPage,
+  parseAuctionTab,
+} from "@/features/website/auction/utils/auction-search-params";
+import { AuctionGrid } from "@/features/website/auction/components/auction-grid";
+import { AuctionStatusTabs } from "@/features/website/auction/components/auction-status-tabs";
+import { AuctionsPagination } from "@/features/website/auction/components/auctions-pagination";
+import type { AuctionStatus } from "@/features/website/auction/types/auction.types";
+
+export type AuctionsSearchParams = Promise<{
+  tab?: string | string[];
+  page?: string | string[];
+}>;
+
+const countLabels: Record<AuctionStatus, string> = {
+  ongoing: "عدد المزادات القائمة",
+  upcoming: "عدد المزادات القادمة",
+  ended: "عدد المزادات المنتهية",
+};
+
+function AuctionsSkeleton() {
+  return (
+    <>
+      <div className="mx-auto mb-8 h-[52px] w-full max-w-[520px] animate-pulse rounded-full bg-gray-100" />
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 8 }).map((_, index) => (
+          <div
+            key={index}
+            className="h-[340px] animate-pulse rounded-2xl bg-gray-100"
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
+async function AuctionsContent({
+  searchParams,
+}: {
+  searchParams: AuctionsSearchParams;
+}) {
+  const { tab, page } = await searchParams;
+  const activeTab = parseAuctionTab(tab);
+  const result = await getAuctionsPage(activeTab, parseAuctionPage(page), 8);
+
+  return (
+    <>
+      {/* Sub header */}
+      <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between bg-blue-300/5 rounded-xl border border-gray-200 px-6 py-8">
+        <div>
+          <h2 className="text-lg font-bold text-[#101D3A]">كل المزادات</h2>
+
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
+            <Gavel size={14} className="text-[#EEA820]" />
+            {countLabels[activeTab]}
+            <span className="font-bold tabular-nums text-[#EEA820]">
+              ({result.total})
+            </span>
+          </p>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <Image
+            src={infathLogo}
+            alt="إنفاذ"
+            className="h-10 w-auto object-contain"
+          />
+          <Image
+            src={regaLogo}
+            alt="الهيئة العامة للعقار"
+            className="h-10 w-auto object-contain"
+          />
+        </div>
+      </div>
+
+      <AuctionStatusTabs activeTab={activeTab} basePath="/auctions" />
+
+      <AuctionGrid auctions={result.items} />
+
+      <AuctionsPagination
+        currentPage={result.currentPage}
+        totalPages={result.totalPages}
+        tab={activeTab}
+      />
+    </>
+  );
+}
+
+export function AuctionsPage({
+  searchParams,
+}: {
+  searchParams: AuctionsSearchParams;
+}) {
+  return (
+    <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold text-[#101D3A]">المزادات</h1>
+        <div className="mt-2 h-[3px] w-7 rounded-full bg-[#EEA820]" />
+      </div>
+
+      <Suspense fallback={<AuctionsSkeleton />}>
+        <AuctionsContent searchParams={searchParams} />
+      </Suspense>
+    </section>
+  );
+}
+
+===== src\features\website\auction\components\auctions-pagination.tsx =====
+
+import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+import type { AuctionStatus } from "../types/auction.types";
+
+type AuctionsPaginationProps = {
+  currentPage: number;
+  totalPages: number;
+  tab: AuctionStatus;
+  basePath?: string;
+};
+
+function getPageItems(current: number, total: number): (number | "gap")[] {
+  const pages = new Set<number>([
+    1, 2, 3,
+    total - 2, total - 1, total,
+    current - 1, current, current + 1,
+  ]);
+
+  const sorted = [...pages]
+    .filter((page) => page >= 1 && page <= total)
+    .sort((a, b) => a - b);
+
+  const items: (number | "gap")[] = [];
+
+  sorted.forEach((page, index) => {
+    if (index > 0 && page - sorted[index - 1] > 1) items.push("gap");
+    items.push(page);
+  });
+
+  return items;
+}
+
+const edgeClass =
+  "inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-xs font-medium";
+
+export function AuctionsPagination({
+  currentPage,
+  totalPages,
+  tab,
+  basePath = "/auctions",
+}: AuctionsPaginationProps) {
+  if (totalPages <= 1) return null;
+
+  const buildHref = (page: number) =>
+    page > 1
+      ? `${basePath}?tab=${tab}&page=${page}`
+      : `${basePath}?tab=${tab}`;
+
+  const hasPrev = currentPage > 1;
+  const hasNext = currentPage < totalPages;
+
+  return (
+    <nav
+      aria-label="ترقيم الصفحات"
+      className="mt-10 flex items-center justify-between gap-3"
+    >
+      {/* السابق */}
+      {hasPrev ? (
+        <Link
+          href={buildHref(currentPage - 1)}
+          scroll={false}
+          className={`${edgeClass} text-[#101D3A] hover:border-[#EEA820] hover:text-[#EEA820]`}
+        >
+          <ChevronRight size={14} />
+          السابق
+        </Link>
+      ) : (
+        <span aria-disabled="true" className={`${edgeClass} text-gray-300`}>
+          <ChevronRight size={14} />
+          السابق
+        </span>
+      )}
+
+      {/* الأرقام */}
+      <ul className="flex items-center gap-1.5">
+        {getPageItems(currentPage, totalPages).map((item, index) =>
+          item === "gap" ? (
+            <li
+              key={`gap-${index}`}
+              aria-hidden="true"
+              className="px-1 text-xs text-gray-400"
+            >
+              …
+            </li>
+          ) : (
+            <li key={item}>
+              <Link
+                href={buildHref(item)}
+                scroll={false}
+                aria-current={item === currentPage ? "page" : undefined}
+                className={`flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-xs tabular-nums transition-colors ${
+                  item === currentPage
+                    ? "bg-[#FBEFD3] font-bold text-[#101D3A]"
+                    : "text-gray-500 hover:bg-gray-100"
+                }`}
+              >
+                {item}
+              </Link>
+            </li>
+          ),
+        )}
+      </ul>
+
+      {/* التالي */}
+      {hasNext ? (
+        <Link
+          href={buildHref(currentPage + 1)}
+          scroll={false}
+          className={`${edgeClass} text-[#101D3A] hover:border-[#EEA820] hover:text-[#EEA820]`}
+        >
+          التالي
+          <ChevronLeft size={14} />
+        </Link>
+      ) : (
+        <span aria-disabled="true" className={`${edgeClass} text-gray-300`}>
+          التالي
+          <ChevronLeft size={14} />
+        </span>
+      )}
+    </nav>
+  );
+}
+
+===== src\features\website\auction\services\auction.mock.ts =====
+
+import auction1 from "@/assets/images/auctions/auction-1.png";
+import companyLogo from "@/assets/images/partners/partner-1.png";
+
+import type { Auction, AuctionStatus } from "../types/auction.types";
+
+type AuctionBase = Omit<Auction, "id" | "status">;
+
+function createAuctions(
+  status: AuctionStatus,
+  count: number,
+  base: AuctionBase,
+): Auction[] {
+  return Array.from({ length: count }, (_, index) => ({
+    ...base,
+    id: `auction-${status}-${String(index + 1).padStart(3, "0")}`,
+    status,
+  }));
+}
+
+const ongoingBase: AuctionBase = {
+  title: "فيلا الاخلاص - الدمام",
+  image: auction1, // بدّلها بصورة القائمة
+  companyLogo,
+  location: "شارع الخلخال - الدمام",
+  area: 325.22,
+  startDate: "2026-12-01T10:00:00+03:00",
+  endDate: "2026-12-20T18:00:00+03:00",
+  startingPrice: 500000000,
+  currentPrice: 500000000,
+  assetsCount: 71,
+};
+
+const upcomingBase: AuctionBase = {
+  title: "عمارة سكنية الاندلس",
+  image: auction1, // بدّلها بصورة القادمة
+  companyLogo,
+  location: "شارع الخلخال - الدمام",
+  area: 325.22,
+  startDate: "2026-12-19T13:45:00+03:00",
+  endDate: "2026-12-26T18:00:00+03:00",
+  startingPrice: 500000000,
+  currentPrice: 500000000,
+  assetsCount: 71,
+};
+
+const endedBase: AuctionBase = {
+  title: "مزاد الاسراء",
+  image: auction1, // بدّلها بصورة المنتهي (اللي عليها الختم)
+  companyLogo,
+  location: "شارع الخلخال - الدمام",
+  area: 325.22,
+  startDate: "2026-11-01T10:00:00+03:00",
+  endDate: "2026-11-10T18:00:00+03:00",
+  startingPrice: 400000000,
+  currentPrice: 500000000,
+  pricePerMeter: 200,
+  assetsCount: 71,
+};
+
+export const mockAuctions: Auction[] = [
+  ...createAuctions("ongoing", 24, ongoingBase),
+  ...createAuctions("upcoming", 24, upcomingBase),
+  ...createAuctions("ended", 24, endedBase),
+];
+
+===== src\features\website\auction\services\auction.service.ts =====
+
+import { mockAuctions } from "./auction.mock";
+import type { Auction, AuctionStatus } from "../types/auction.types";
+
+export type AuctionsPageResult = {
+  items: Auction[];
+  total: number;
+  totalPages: number;
+  currentPage: number;
+};
+
+export async function getAuctions(): Promise<Auction[]> {
+  return mockAuctions;
+}
+
+export async function getAuctionsByStatus(
+  status: AuctionStatus,
+  limit?: number,
+): Promise<Auction[]> {
+  const auctions = await getAuctions();
+  const filtered = auctions.filter((auction) => auction.status === status);
+
+  return limit ? filtered.slice(0, limit) : filtered;
+}
+
+export async function getAuctionsPage(
+  status: AuctionStatus,
+  page: number,
+  pageSize = 8,
+): Promise<AuctionsPageResult> {
+  const all = await getAuctionsByStatus(status);
+  const totalPages = Math.max(1, Math.ceil(all.length / pageSize));
+  const currentPage = Math.min(Math.max(page, 1), totalPages);
+  const start = (currentPage - 1) * pageSize;
+
+  return {
+    items: all.slice(start, start + pageSize),
+    total: all.length,
+    totalPages,
+    currentPage,
+  };
+}
+
+export async function getFeaturedAuctions(limit = 4): Promise<Auction[]> {
+  const auctions = await getAuctions();
+
+  return auctions.slice(0, limit);
+}
+
+===== src\features\website\auction\types\auction.types.ts =====
+
+import type { StaticImageData } from "next/image";
+
+export type AuctionStatus = "upcoming" | "ongoing" | "ended";
+
+export type Auction = {
+  id: string;
+  title: string;
+  image: StaticImageData | string;
+  companyLogo: StaticImageData | string;
+  location: string;
+  area: number;
+  status: AuctionStatus;
+  startDate: string;
+  endDate: string;
+  startingPrice: number;
+  currentPrice: number;
+  pricePerMeter?: number;
+  assetsCount: number;
+};
+
+===== src\features\website\auction\utils\auction-search-params.ts =====
+
+import type { AuctionStatus } from "../types/auction.types";
+
+const validTabs: AuctionStatus[] = ["ongoing", "upcoming", "ended"];
+
+export function parseAuctionTab(value?: string | string[]): AuctionStatus {
+  const tab = Array.isArray(value) ? value[0] : value;
+
+  return validTabs.includes(tab as AuctionStatus)
+    ? (tab as AuctionStatus)
+    : "ongoing";
+}
+
+export function parseAuctionPage(value?: string | string[]): number {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const page = Number.parseInt(raw ?? "", 10);
+
+  return Number.isFinite(page) && page > 0 ? page : 1;
+}
+
+===== src\app\(website)\auctions\[auction-id]\assets\[asset-id]\page.tsx =====
+
+
+===== src\app\(website)\auctions\[auction-id]\assets\page.tsx =====
+
+
+import { AuctionAssetsPage } from "@/features/website/auction-details/components/auction-assets-page";
+
+type PageProps = {
+  params: Promise<{
+    "auction-id": string;
+  }>;
+  searchParams: Promise<{
+    page?: string;
+  }>;
+};
+
+export default async function Page({
+  params,
+  searchParams,
+}: PageProps) {
+  const [{ "auction-id": auctionId }, query] = await Promise.all([
+    params,
+    searchParams,
+  ]);
+
+  const parsedPage = Number(query.page ?? "1");
+  const page =
+    Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
+  return <AuctionAssetsPage auctionId={auctionId} page={page} />;
+}
+
+
+===== src\app\(website)\auctions\page.tsx =====
+
+import {
+  AuctionsPage,
+  type AuctionsSearchParams,
+} from "@/features/website/auction/components/auctions-page";
+
+type AuctionsProps = {
+  searchParams: AuctionsSearchParams;
+};
+
+export default function Auctions({ searchParams }: AuctionsProps) {
+  return <AuctionsPage searchParams={searchParams} />;
+}

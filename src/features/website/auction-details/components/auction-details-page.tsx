@@ -62,12 +62,22 @@ async function AuctionDetailsContent({
   );
   const basePath = `/auctions/${auction.id}/assets`;
 
+  const pagination = (className?: string) => (
+    <AuctionsPagination
+      currentPage={result.currentPage}
+      totalPages={result.totalPages}
+      basePath={basePath}
+      query={{ view }}
+      className={className}
+    />
+  );
+
   return (
     <>
       <AuctionDetailsHeader auction={auction} />
 
       <section className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">
-        <AssetsToolbar view={view} basePath={basePath} />
+        <AssetsToolbar view={view} basePath={basePath} auctionId={auction.id} />
 
         {result.items.length === 0 ? (
           <div className="rounded-xl border border-dashed border-gray-300 py-12 text-center">
@@ -76,17 +86,17 @@ async function AuctionDetailsContent({
             </p>
           </div>
         ) : view === "cards" ? (
-          <AssetCards assets={result.items} />
+          <>
+            <AssetCards assets={result.items} />
+            {pagination()}
+          </>
         ) : (
-          <AssetsTable assets={result.items} />
+          // The list keeps its pagination inside the card, as in the Figma.
+          <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-[0_2px_14px_rgba(16,29,58,0.08)]">
+            <AssetsTable assets={result.items} status={auction.status} />
+            {pagination("border-t border-gray-100 px-4 py-4")}
+          </div>
         )}
-
-        <AuctionsPagination
-          currentPage={result.currentPage}
-          totalPages={result.totalPages}
-          basePath={basePath}
-          query={{ view }}
-        />
       </section>
     </>
   );

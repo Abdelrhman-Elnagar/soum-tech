@@ -6,8 +6,13 @@ import type { AuctionStatus } from "../types/auction.types";
 type AuctionsPaginationProps = {
   currentPage: number;
   totalPages: number;
-  tab: AuctionStatus;
+  /** adds ?tab=... (auctions list) */
+  tab?: AuctionStatus;
   basePath?: string;
+  /** extra params kept on every link, e.g. { view: "cards" } */
+  query?: Record<string, string>;
+  /** replaces the default outer spacing ("mt-10") */
+  className?: string;
 };
 
 function getPageItems(current: number, total: number): (number | "gap")[] {
@@ -39,13 +44,23 @@ export function AuctionsPagination({
   totalPages,
   tab,
   basePath = "/auctions",
+  query,
+  className = "mt-10",
 }: AuctionsPaginationProps) {
   if (totalPages <= 1) return null;
 
-  const buildHref = (page: number) =>
-    page > 1
-      ? `${basePath}?tab=${tab}&page=${page}`
-      : `${basePath}?tab=${tab}`;
+  const buildHref = (page: number) => {
+    const params = new URLSearchParams();
+
+    if (tab) params.set("tab", tab);
+    Object.entries(query ?? {}).forEach(([key, value]) =>
+      params.set(key, value),
+    );
+    if (page > 1) params.set("page", String(page));
+
+    const search = params.toString();
+    return search ? `${basePath}?${search}` : basePath;
+  };
 
   const hasPrev = currentPage > 1;
   const hasNext = currentPage < totalPages;
@@ -53,7 +68,7 @@ export function AuctionsPagination({
   return (
     <nav
       aria-label="ترقيم الصفحات"
-      className="mt-10 flex items-center justify-between gap-3"
+      className={`flex items-center justify-between gap-3 ${className}`}
     >
       {/* السابق */}
       {hasPrev ? (

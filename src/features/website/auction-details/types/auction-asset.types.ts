@@ -27,3 +27,5 @@ export type AuctionAssetsPage = {
 };
 
 export type AssetsView = "list" | "cards";
+
+export type AssetsExportFormat = "pdf" | "xls";

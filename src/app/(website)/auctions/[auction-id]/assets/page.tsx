@@ -1,27 +1,17 @@
+import {
+  AuctionDetailsPage,
+  type AuctionDetailsParams,
+  type AuctionDetailsSearchParams,
+} from "@/features/website/auction-details/components/auction-details-page";
 
-import { AuctionAssetsPage } from "@/features/website/auction-details/components/auction-assets-page";
-
-type PageProps = {
-  params: Promise<{
-    "auction-id": string;
-  }>;
-  searchParams: Promise<{
-    page?: string;
-  }>;
+type AuctionAssetsRouteProps = {
+  params: AuctionDetailsParams;
+  searchParams: AuctionDetailsSearchParams;
 };
 
-export default async function Page({
+export default function AuctionAssetsRoute({
   params,
   searchParams,
-}: PageProps) {
-  const [{ "auction-id": auctionId }, query] = await Promise.all([
-    params,
-    searchParams,
-  ]);
-
-  const parsedPage = Number(query.page ?? "1");
-  const page =
-    Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
-
-  return <AuctionAssetsPage auctionId={auctionId} page={page} />;
+}: AuctionAssetsRouteProps) {
+  return <AuctionDetailsPage params={params} searchParams={searchParams} />;
 }
