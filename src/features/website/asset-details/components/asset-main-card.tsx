@@ -9,7 +9,7 @@ import { AssetStatusPanel } from "./asset-status-panel";
 import { SectionTitle } from "./section-title";
 
 const linkButton =
-  "flex h-[60px] items-center justify-center rounded-lg bg-[#EEA820] text-lg font-semibold text-white transition-colors hover:bg-[#d9930c]";
+  "flex h-12 items-center justify-center rounded-lg bg-[#EEA820] text-base font-semibold xl:h-[60px] xl:text-lg text-white transition-colors hover:bg-[#d9930c]";
 
 export function AssetMainCard({ details }: { details: AssetDetails }) {
   const { asset } = details;
@@ -17,7 +17,7 @@ export function AssetMainCard({ details }: { details: AssetDetails }) {
   return (
     <section className="space-y-5 rounded-xl bg-white p-3 shadow-[0_2px_14px_rgba(16,29,58,0.08)]">
       <header className="flex items-center justify-between gap-4 pt-2">
-        <h1 className="text-xl font-bold text-[#101D3A]">
+        <h1 className="text-lg font-bold text-[#101D3A] xl:text-xl">
           {asset.name}{" "}
           <span className="text-sm font-normal text-gray-400">({asset.city})</span>
         </h1>
@@ -60,7 +60,7 @@ export function AssetMainCard({ details }: { details: AssetDetails }) {
         bidStep={details.bidStep}
       />
 
-      <div className="grid grid-cols-2 gap-5">
+      <div className="grid grid-cols-2 gap-4 xl:gap-5">
         <a href={details.locationUrl} target="_blank" rel="noopener noreferrer" className={linkButton}>
           الموقع
         </a>

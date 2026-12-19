@@ -22,7 +22,7 @@ type AssetStatusPanelProps = {
 
 function EndedBlock() {
   return (
-    <div className="flex h-[90px] items-center justify-center rounded-lg bg-[#E2531F] text-xl font-semibold text-white">
+    <div className="flex h-20 items-center justify-center rounded-lg bg-[#E2531F] xl:h-[90px] text-lg font-semibold text-white xl:text-xl">
       مزاد منتهي
     </div>
   );
@@ -43,7 +43,7 @@ function FullCountdown({ seconds }: { seconds: number }) {
       dir="ltr"
       role="timer"
       aria-label={`الوقت المتبقي: ${days} يوم و${hours} ساعة و${minutes} دقيقة`}
-      className="flex h-[90px] items-center justify-around rounded-lg border border-gray-200 px-4"
+      className="flex h-20 items-center justify-around rounded-lg border border-gray-200 px-2 sm:px-4 xl:h-[90px]"
     >
       {units.map((unit, index) => (
         <Fragment key={unit.label}>
@@ -53,8 +53,8 @@ function FullCountdown({ seconds }: { seconds: number }) {
             </span>
           )}
 
-          <div className="flex min-w-14 flex-col items-center">
-            <span className="text-4xl font-bold tabular-nums leading-none text-[#101D3A]">
+          <div className="flex min-w-12 flex-col items-center xl:min-w-14">
+            <span className="text-3xl font-bold tabular-nums leading-none text-[#101D3A] xl:text-4xl">
               {pad2(unit.value)}
             </span>
             <span className="mt-1.5 text-sm text-[#101D3A]">{unit.label}</span>
@@ -84,13 +84,13 @@ function EndingSoonBanner({ seconds }: { seconds: number }) {
         style={{ width: `${progress}%` }}
       />
 
-      <div className="flex h-[90px] items-center justify-between gap-4 px-6">
-        <p className="flex items-center gap-3 text-lg font-semibold">
+      <div className="flex min-h-20 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6 xl:min-h-[90px]">
+        <p className="flex items-center gap-3 text-base font-semibold xl:text-lg">
           <span aria-hidden="true" className={`size-3.5 rounded-full ${style.dot}`} />
           سوف ينتهي المزاد خلال
         </p>
 
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 xl:gap-6">
           <span aria-hidden="true" className="h-9 w-px bg-current opacity-40" />
 
           {/* minutes on the left, seconds on the right (as designed) */}
@@ -103,10 +103,10 @@ function EndingSoonBanner({ seconds }: { seconds: number }) {
                 {index > 0 && <span aria-hidden="true" className="text-2xl">:</span>}
 
                 <p dir="rtl" className="flex items-baseline gap-2">
-                  <span className="text-4xl font-bold tabular-nums">
+                  <span className="text-3xl font-bold tabular-nums xl:text-4xl">
                     {pad2(unit.value)}
                   </span>
-                  <span className="text-lg">{unit.label}</span>
+                  <span className="text-base xl:text-lg">{unit.label}</span>
                 </p>
               </Fragment>
             ))}

@@ -50,10 +50,10 @@ export function AssetBidPanel({
   };
 
   return (
-    <div className="rounded-xl bg-gray-50 p-5">
-      <div className="flex items-stretch gap-5">
+    <div className="rounded-xl bg-gray-50 p-4 xl:p-5">
+      <div className="flex flex-col items-stretch gap-4 sm:flex-row xl:gap-5">
         {/* Stepper: + on the right, − on the left */}
-        <div className="flex h-20 flex-1 items-center justify-between rounded-lg bg-white px-5 shadow-sm">
+        <div className="flex h-16 flex-1 items-center justify-between rounded-lg bg-white px-4 shadow-sm xl:h-20 xl:px-5">
           <button
             type="button"
             aria-label="زيادة مبلغ السوم"
@@ -65,7 +65,7 @@ export function AssetBidPanel({
 
           <output
             aria-live="polite"
-            className="text-2xl font-bold tabular-nums text-[#EEA820]"
+            className="text-xl font-bold tabular-nums text-[#EEA820] xl:text-2xl"
           >
             {formatBidAmount(amount)}
           </output>
@@ -85,7 +85,7 @@ export function AssetBidPanel({
           type="button"
           onClick={handleSubmit}
           disabled={submitState === "loading"}
-          className="flex h-20 flex-1 items-center justify-center gap-3 rounded-lg bg-[#101D3A] text-lg font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="flex h-16 flex-1 items-center justify-center gap-3 rounded-lg bg-[#101D3A] text-base xl:h-20 xl:text-lg font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           <Gavel size={24} aria-hidden="true" />
           {submitState === "loading" ? "جاري الإضافة..." : "اضف سومتك"}

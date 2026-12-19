@@ -1,3 +1,4 @@
+
 import { Suspense } from "react";
 import Image from "next/image";
 import { Gavel } from "lucide-react";
@@ -13,6 +14,7 @@ import {
 import { AuctionGrid } from "@/features/website/auction/components/auction-grid";
 import { AuctionStatusTabs } from "@/features/website/auction/components/auction-status-tabs";
 import { AuctionsPagination } from "@/features/website/auction/components/auctions-pagination";
+import { WebsiteBreadcrumb } from "@/features/website/shared/website-breadcrumb";
 import type { AuctionStatus } from "@/features/website/auction/types/auction.types";
 
 export type AuctionsSearchParams = Promise<{
@@ -101,15 +103,19 @@ export function AuctionsPage({
   searchParams: AuctionsSearchParams;
 }) {
   return (
-    <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-[#101D3A]">المزادات</h1>
-        <div className="mt-2 h-[3px] w-7 rounded-full bg-[#EEA820]" />
-      </div>
+    <>
+      <WebsiteBreadcrumb items={[{ label: "المزادات" }]} />
 
-      <Suspense fallback={<AuctionsSkeleton />}>
-        <AuctionsContent searchParams={searchParams} />
-      </Suspense>
-    </section>
+      <section className="mx-auto max-w-[1440px] px-4 pb-10 pt-6 sm:px-6 sm:pb-14 sm:pt-8 lg:px-10">
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold text-[#101D3A]">المزادات</h1>
+          <div className="mt-2 h-[3px] w-7 rounded-full bg-[#EEA820]" />
+        </div>
+
+        <Suspense fallback={<AuctionsSkeleton />}>
+          <AuctionsContent searchParams={searchParams} />
+        </Suspense>
+      </section>
+    </>
   );
 }

@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 
 import { AuctionsPagination } from "@/features/website/auction/components/auctions-pagination";
 import { parseAuctionPage } from "@/features/website/auction/utils/auction-search-params";
+import {
+  AUCTIONS_BREADCRUMB,
+  WebsiteBreadcrumb,
+} from "@/features/website/shared/website-breadcrumb";
 
 import { getAuctionAssetsPage, getAuctionById } from "../services/auction-details.service";
 import { ASSETS_PAGE_SIZE, parseAssetsView } from "../utils/assets-view";
@@ -20,7 +24,7 @@ export type AuctionDetailsSearchParams = Promise<{
 
 function PageTitle() {
   return (
-    <section className="mx-auto max-w-[1440px] px-4 pb-8 pt-10 sm:px-6 sm:pt-14 lg:px-10">
+    <section className="mx-auto max-w-[1440px] px-4 pb-8 pt-6 sm:px-6 sm:pt-8 lg:px-10">
       <h1 className="text-2xl font-bold text-[#101D3A]">المزادات</h1>
       <div className="mt-2 h-[3px] w-7 rounded-full bg-[#EEA820]" />
     </section>
@@ -30,6 +34,8 @@ function PageTitle() {
 function DetailsSkeleton() {
   return (
     <>
+      <PageTitle />
+
       <div className="h-[110px] animate-pulse bg-gray-100" />
 
       <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">
@@ -74,6 +80,12 @@ async function AuctionDetailsContent({
 
   return (
     <>
+      <WebsiteBreadcrumb
+        items={[AUCTIONS_BREADCRUMB, { label: auction.title }]}
+      />
+
+      <PageTitle />
+
       <AuctionDetailsHeader auction={auction} />
 
       <section className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">
@@ -110,12 +122,8 @@ export function AuctionDetailsPage({
   searchParams: AuctionDetailsSearchParams;
 }) {
   return (
-    <>
-      <PageTitle />
-
-      <Suspense fallback={<DetailsSkeleton />}>
-        <AuctionDetailsContent params={params} searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense fallback={<DetailsSkeleton />}>
+      <AuctionDetailsContent params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }

@@ -11,8 +11,8 @@ export function AssetPriceSummary({ currentPrice, breakdown }: AssetPriceSummary
   return (
     <div className="flex flex-wrap items-start justify-between gap-6 border-t border-gray-200 py-5">
       <div>
-        <p className="text-xl font-bold text-[#101D3A]">سعر السوم الحالي</p>
-        <p className="mt-3 text-2xl font-bold tabular-nums text-[#EEA820]">
+        <p className="text-lg font-bold text-[#101D3A] xl:text-xl">سعر السوم الحالي</p>
+        <p className="mt-3 text-xl font-bold tabular-nums text-[#EEA820] xl:text-2xl">
           {formatMoney(currentPrice)} ر.س
         </p>
       </div>
