@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
 
-import { MyPropertyWizard } from "@/app/(protected)/user-portal/my-auctions/components/my-property-wizard;
-import { emptyMyPropertyForm } from "@/app/(protected)/user-portal/my-auctions/utils/my-auctions-form;
+import { MyPropertyWizard } from "@/features/protected/dashboard/user-panel/my-auctions/components/my-property-wizard";
+import { emptyMyPropertyForm } from "@/features/protected/dashboard/user-panel/my-auctions/utils/my-auctions-form";
 import {
   MY_AUCTIONS_PATH,
   type RawSearchParams,
-} from "@/app/(protected)/user-portal/my-auctions/utils/my-auctions-search-params;
+} from "@/features/protected/dashboard/user-panel/my-auctions/utils/my-auctions-search-params";
 
 /** اضافة عقار: opened by التالي in the إضافة مزاد modal. */
 export default async function NewMyAuctionRoute({

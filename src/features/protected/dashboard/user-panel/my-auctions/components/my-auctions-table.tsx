@@ -8,7 +8,7 @@ import {
   DashboardModal,
   DashboardModalActions,
 } from "../../../shared/components/dashboard-modal";
-import { ExportButtons } from "../../../../../features/protected/dashboard/shared/components/export-buttonsboard/shared/components/export-buttons";
+import { ExportButtons } from "@/features/protected/dashboard/shared/components/export-buttons";
 import {
   acceptAuctionResult,
   documentAuction,
