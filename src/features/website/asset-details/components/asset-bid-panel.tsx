@@ -8,6 +8,8 @@ import type { AuctionStatus } from "@/features/website/auction/types/auction.typ
 import { useRemainingSeconds } from "../hooks/use-remaining-seconds";
 import { placeBid } from "../services/asset-details.service";
 import { formatBidAmount } from "../utils/asset-details-format";
+import type { PriceBreakdownItem } from "../types/asset-details.types";
+import { BidConfirmModal } from "./bid-confirm-modal";
 
 type AssetBidPanelProps = {
   assetId: string;
@@ -15,6 +17,8 @@ type AssetBidPanelProps = {
   endDate: string;
   currentPrice: number;
   bidStep: number;
+  /** shown in the confirmation dialog */
+  breakdown: PriceBreakdownItem[];
 };
 
 type SubmitState = "idle" | "loading" | "success" | "error";
@@ -28,22 +32,37 @@ export function AssetBidPanel({
   endDate,
   currentPrice,
   bidStep,
+  breakdown,
 }: AssetBidPanelProps) {
   const minimumBid = currentPrice + bidStep;
 
   const [amount, setAmount] = useState(minimumBid);
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
+  const [isConfirming, setIsConfirming] = useState(false);
   const seconds = useRemainingSeconds(status === "ongoing" ? endDate : null);
 
   // Only a running auction takes bids (also hides itself the moment it ends).
   if (status !== "ongoing" || seconds === 0) return null;
 
-  const handleSubmit = async () => {
+  const openConfirmation = () => {
+    setSubmitState("idle");
+    setIsConfirming(true);
+  };
+
+  const closeConfirmation = () => setIsConfirming(false);
+
+  const handleConfirm = async () => {
     setSubmitState("loading");
 
     try {
       const response = await placeBid(assetId, amount);
-      setSubmitState(response.success ? "success" : "error");
+
+      if (response.success) {
+        setSubmitState("success");
+        setIsConfirming(false);
+      } else {
+        setSubmitState("error");
+      }
     } catch {
       setSubmitState("error");
     }
@@ -83,12 +102,11 @@ export function AssetBidPanel({
 
         <button
           type="button"
-          onClick={handleSubmit}
-          disabled={submitState === "loading"}
-          className="flex h-16 flex-1 items-center justify-center gap-3 rounded-lg bg-[#101D3A] text-base xl:h-20 xl:text-lg font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+          onClick={openConfirmation}
+          className="flex h-16 flex-1 items-center justify-center gap-3 rounded-lg bg-[#101D3A] text-base xl:h-20 xl:text-lg font-semibold text-white transition-opacity hover:opacity-90"
         >
           <Gavel size={24} aria-hidden="true" />
-          {submitState === "loading" ? "جاري الإضافة..." : "اضف سومتك"}
+          اضف سومتك
         </button>
       </div>
 
@@ -97,15 +115,20 @@ export function AssetBidPanel({
         <li>السعر الإجمالي لا يشمل ضريبة التصرفات العقارية ويتحملها المشتري .</li>
       </ul>
 
-      <p
-        role="status"
-        className={`mt-3 text-xs font-semibold ${
-          submitState === "error" ? "text-[#E02424]" : "text-[#34A853]"
-        }`}
-      >
+      <p role="status" className="mt-3 text-xs font-semibold text-[#34A853]">
         {submitState === "success" && "تمت إضافة سومتك بنجاح"}
-        {submitState === "error" && "تعذّر إضافة السوم، حاول مرة أخرى"}
       </p>
+
+      {isConfirming && (
+        <BidConfirmModal
+          amount={amount}
+          breakdown={breakdown}
+          isLoading={submitState === "loading"}
+          hasError={submitState === "error"}
+          onConfirm={handleConfirm}
+          onCancel={closeConfirmation}
+        />
+      )}
     </div>
   );
 }

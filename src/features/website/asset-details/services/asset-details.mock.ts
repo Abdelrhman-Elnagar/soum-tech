@@ -38,10 +38,10 @@ export function buildAssetDetails(
     // TODO: real gallery - the same placeholder repeated for now
     images: Array.from({ length: 6 }, () => assetImage),
     priceBreakdown: [
-      { label: "سعر المتر", amount: asset.pricePerMeter },
-      { label: "الاجمالي", amount: 2049 },
-      { label: "ضريبة السعي", amount: 75.5 },
-      { label: "السعي", amount: 2.5 },
+      { key: "pricePerMeter", label: "سعر المتر", amount: asset.pricePerMeter },
+      { key: "total", label: "الاجمالي", amount: 2049 },
+      { key: "brokerageTax", label: "ضريبة السعي", amount: 75.5 },
+      { key: "brokerageFee", label: "السعي", amount: 2.5 },
     ],
     bidStep: 30,
     falLicenseNumber: "1234567890",

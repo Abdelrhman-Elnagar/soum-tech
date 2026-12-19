@@ -58,6 +58,7 @@ export function AssetMainCard({ details }: { details: AssetDetails }) {
         endDate={asset.endDate}
         currentPrice={asset.currentPrice}
         bidStep={details.bidStep}
+        breakdown={details.priceBreakdown}
       />
 
       <div className="grid grid-cols-2 gap-4 xl:gap-5">

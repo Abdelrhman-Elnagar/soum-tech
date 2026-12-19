@@ -4,6 +4,7 @@ import type { AuctionAsset } from "@/features/website/auction-details/types/auct
 import type { Auction } from "@/features/website/auction/types/auction.types";
 
 export type PriceBreakdownItem = {
+  key: "pricePerMeter" | "total" | "brokerageTax" | "brokerageFee";
   label: string;
   amount: number;
 };
