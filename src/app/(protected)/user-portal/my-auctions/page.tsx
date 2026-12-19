@@ -1,6 +1,6 @@
-import { MyAuctionsPage } from "@/features/protected/dashboard/user-panel/my-auctions/components/my-auctions-page";
+import { MyAuctionsPage } from "@/app/(protected)/user-portal/my-auctions/components/my-auctions-page;
 
-import type { RawSearchParams } from "@/features/protected/dashboard/user-panel/my-auctions/utils/my-auctions-search-params";
+import type { RawSearchParams } from "@/app/(protected)/user-portal/my-auctions/utils/my-auctions-search-params;
 
 export default async function MyAuctionsRoute({
   searchParams,

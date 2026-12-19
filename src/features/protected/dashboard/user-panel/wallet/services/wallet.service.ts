@@ -1,5 +1,5 @@
-import type { ExportFormat } from "../../../shared/types/export.types";
-import type { PaginatedResult } from "../../../shared/types/pagination.types";
+import type { ExportFormat } from "../../../../../../features/protected/dashboard/shared/types/export.types";
+import type { PaginatedResult } from "../../../../../../features/protected/dashboard/shared/types/pagination.types";
 import { transactionsMock, walletInvoicesMock, walletSummaryMock, walletWithdrawalsMock } from "../data/wallet.mock";
 import type { Bill, WithdrawRequest } from "../types/wallet.types";
 

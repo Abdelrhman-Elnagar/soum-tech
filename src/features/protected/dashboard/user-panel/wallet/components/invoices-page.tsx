@@ -1,4 +1,4 @@
-import { DashboardPagination } from "../../../shared/components/dashboard-pagination";
+import { DashboardPagination } from "../../../../../../features/protected/dashboard/shared/components/dashboard-pagination";
 import { getWalletInvoices } from "../services/wallet.service";
 import { ReceiptMenu } from "./receipt-menu";
 import { StatusBadge, TableCard } from "./table-card";

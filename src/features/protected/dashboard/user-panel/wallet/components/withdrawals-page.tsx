@@ -1,4 +1,4 @@
-import { DashboardPagination } from "../../../shared/components/dashboard-pagination";
+import { DashboardPagination } from "../../../../../../features/protected/dashboard/shared/components/dashboard-pagination";
 import { getWalletWithdrawals } from "../services/wallet.service";
 import { StatusBadge, TableCard } from "./table-card";
 import { cell, money } from "../utils/wallet-formatters";

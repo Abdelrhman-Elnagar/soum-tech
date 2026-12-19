@@ -1,6 +1,6 @@
 "use client";
 
-import { UserModalActions, UserModalShell } from "../../../admin-panel/users/components/user-modal-shell";
+import { UserModalActions, UserModalShell } from "../../../../../../features/protected/dashboard/admin-panel/users/components/user-modal-shell";
 import type { Bill } from "../types/wallet.types";
 
 /** مؤقتًا ملف نصي، لحين توفر PDF من الـ Backend */

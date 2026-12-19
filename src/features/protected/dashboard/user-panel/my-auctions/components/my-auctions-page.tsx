@@ -1,4 +1,4 @@
-import { DashboardPagination } from "../../../shared/components/dashboard-pagination";
+import { DashboardPagination } from "../../../../../features/protected/dashboard/shared/components/dashboard-paginationshared/components/dashboard-pagination";
 import {
   getAuctionNameOptions,
   getMyAuctions,

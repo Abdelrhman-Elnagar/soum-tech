@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { DashboardPagination } from "../../../shared/components/dashboard-pagination";
+import { DashboardPagination } from "../../../../../../features/protected/dashboard/shared/components/dashboard-pagination";
 import { getTransactions, getWalletSummary } from "../services/wallet.service";
 import { TableCard } from "./table-card";
 import { cell, money } from "../utils/wallet-formatters";

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { ExportButtons } from "../../../shared/components/export-buttons";
+import { ExportButtons } from "../../../../../../features/protected/dashboard/shared/components/export-buttons";
 import { exportWallet } from "../services/wallet.service";
 import type { WalletStatus } from "../types/wallet.types";
 

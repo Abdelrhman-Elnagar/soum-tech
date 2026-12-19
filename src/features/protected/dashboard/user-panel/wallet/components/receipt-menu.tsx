@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { ClipboardList, EllipsisVertical } from "lucide-react";
 
-import { AnchoredPopover } from "../../../shared/components/anchored-popover";
+import { AnchoredPopover } from "../../../../../../features/protected/dashboard/shared/components/anchored-popover";
 import type { WalletInvoice } from "../types/wallet.types";
 import { BillModal } from "./bill-modal";
 

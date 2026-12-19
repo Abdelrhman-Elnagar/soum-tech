@@ -1,7 +1,6 @@
-export type FileItem = { name: string; file?: File };
+import type { FileItem, ImageItem } from "../../../shared/types/form.types";
 
-/** url is empty when the image only exists as a name (no preview yet). */
-export type ImageItem = FileItem & { id: string; url: string };
+export type { FileItem, ImageItem };
 
 /** "edit-auction" = تعديل البيانات from the list, the other two are inside an auction. */
 export type PropertyFormMode = "edit-auction" | "edit-property" | "add-property";

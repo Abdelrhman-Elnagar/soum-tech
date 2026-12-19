@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type ComponentProps } from "react";
 import { CircleCheck, CircleMinus, CirclePlus } from "lucide-react";
 
-import { UserModalActions, UserModalShell, fieldInputClass, fieldLabelClass } from "../../../admin-panel/users/components/user-modal-shell";
+import { UserModalActions, UserModalShell, fieldInputClass, fieldLabelClass } from "../../../../../../features/protected/dashboard/admin-panel/users/components/user-modal-shell";
 import { createTopUpBill, requestWithdrawal } from "../services/wallet.service";
 import type { Bill } from "../types/wallet.types";
 import { BillModal } from "./bill-modal";

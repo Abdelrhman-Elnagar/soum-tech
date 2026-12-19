@@ -1,4 +1,4 @@
-import { InvoicesPage } from "@/features/protected/dashboard/user-panel/wallet/components/invoices-page";
+import { InvoicesPage } from "@/app/(protected)/user-portal/user-panel/wallet/components/invoices-page";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ page?: string; q?: string }> }) {
   const { page, q = "" } = await searchParams;
