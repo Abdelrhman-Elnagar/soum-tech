@@ -1,18 +1,18 @@
-import Image from "next/image";
+﻿import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 
 import soumtechLogo from "@/assets/logos/soumtech-logo-invert.svg"; // النسخة الغامقة مش invert
 
 const mainLinks = [
-  { label: "الضوابط الإعلانية الصادرة من الهيئة", href: "/advertising-rules" },
+  { label: "الضوابط الإعلانية الصادرة من الهيئة", href: "#" },
   { label: "الشروط والأحكام", href: "/terms" },
-  { label: "ترخيص الهيئة العامة للعقار", href: "/license" },
+  { label: "ترخيص الهيئة العامة للعقار", href: "#" },
   { label: "تواصل معنا", href: "/contact" },
 ];
 
 const sectionLinks = [
-  { label: "مكتبة الدعم", href: "/support" },
+  { label: "مكتبة الدعم", href: "#" },
   { label: "الأسئلة الشائعة", href: "/faq" },
 ];
 
