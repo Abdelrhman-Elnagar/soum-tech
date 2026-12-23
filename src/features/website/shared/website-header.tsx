@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CircleUser } from "lucide-react";
@@ -26,8 +27,10 @@ export function WebsiteHeader() {
           />
         </Link>
 
-        {/* Desktop Navigation */}
-        <WebsiteNavLinks />
+        {/* Desktop Navigation: usePathname() inside needs Suspense */}
+        <Suspense fallback={<div className="hidden h-6 lg:block" />}>
+          <WebsiteNavLinks />
+        </Suspense>
 
         {/* Desktop Actions */}
         <div className="hidden shrink-0 items-center justify-end gap-6 lg:flex lg:flex-1">
@@ -35,9 +38,7 @@ export function WebsiteHeader() {
 
           <Link
             href="/login"
-            // className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#EEA820] px-5 py-3 text-sm font-semibold text-white/90 transition-colors hover:bg-[#f5b83f]"
             className="inline-flex items-center justify-center gap-2 text-sm font-medium text-white/90 transition-colors hover:text-[#EEA820]"
-            
           >
             <CircleUser size={22} />
             تسجيل الدخول

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 
 import { AuthCard } from "@/features/authentication/shared/components/auth-card";
 import { OtpForm } from "@/features/authentication/password-recovery/components/otp-form";
@@ -5,7 +6,9 @@ import { OtpForm } from "@/features/authentication/password-recovery/components/
 export default function VerifyOtpPage() {
   return (
     <AuthCard title="ادخل الكود المرسل">
-      <OtpForm />
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-lg bg-gray-100" />}>
+        <OtpForm />
+      </Suspense>
     </AuthCard>
   );
 }

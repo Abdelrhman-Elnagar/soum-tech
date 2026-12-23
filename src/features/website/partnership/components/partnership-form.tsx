@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, type UseFormRegisterReturn } from "react-hook-form";
+import { Controller, useForm, type ControllerRenderProps } from "react-hook-form";
 
 import { Button } from "@/shared/components/shadcn-ui/button";
 import { Input } from "@/shared/components/shadcn-ui/input";
@@ -64,30 +63,29 @@ function FieldError({ message }: { message?: string }) {
 }
 
 function FileField({
-  id,
   label,
-  registration,
+  field,
   error,
 }: {
-  id: string;
   label: string;
-  registration: UseFormRegisterReturn;
+  field: ControllerRenderProps<
+    PartnershipFormValues,
+    "commercialRegisterFile" | "taxCertificateFile" | "companyLogo"
+  >;
   error?: string;
 }) {
-  const [fileName, setFileName] = useState("");
-
   return (
     <div className="space-y-2">
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
 
       <label className="flex h-11 cursor-pointer items-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50 focus-within:ring-2 focus-within:ring-[#EEA820]/50">
         <span
           className={cn(
             "flex-1 truncate px-3 text-sm",
-            fileName ? "text-gray-800" : "text-gray-400",
+            field.value ? "text-gray-800" : "text-gray-400",
           )}
         >
-          {fileName || label}
+          {field.value?.name ?? label}
         </span>
 
         <span
@@ -98,14 +96,13 @@ function FileField({
         </span>
 
         <input
-          id={id}
+          id={field.name}
+          name={field.name}
+          ref={field.ref}
           type="file"
           className="sr-only"
-          {...registration}
-          onChange={(event) => {
-            registration.onChange(event);
-            setFileName(event.target.files?.[0]?.name ?? "");
-          }}
+          onBlur={field.onBlur}
+          onChange={(event) => field.onChange(event.target.files?.[0] ?? null)}
         />
       </label>
 
@@ -118,6 +115,7 @@ function FileField({
 
 export function PartnershipForm({ onSubmit, onCancel }: PartnershipFormProps) {
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
@@ -132,6 +130,9 @@ export function PartnershipForm({ onSubmit, onCancel }: PartnershipFormProps) {
       email: "",
       taxNumber: "",
       falLicenseNumber: "",
+      commercialRegisterFile: null,
+      taxCertificateFile: null,
+      companyLogo: null,
     },
   });
 
@@ -165,12 +166,17 @@ export function PartnershipForm({ onSubmit, onCancel }: PartnershipFormProps) {
       })}
 
       {files.map((file) => (
-        <FileField
+        <Controller
           key={file.name}
-          id={file.name}
-          label={file.label}
-          registration={register(file.name)}
-          error={errors[file.name]?.message as string | undefined}
+          name={file.name}
+          control={control}
+          render={({ field, fieldState }) => (
+            <FileField
+              label={file.label}
+              field={field}
+              error={fieldState.error?.message}
+            />
+          )}
         />
       ))}
 

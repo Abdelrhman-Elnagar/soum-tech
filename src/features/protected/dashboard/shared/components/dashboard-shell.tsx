@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Menu } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -68,11 +68,14 @@ export function DashboardShell({
           isDesktopCollapsed ? "lg:invisible lg:me-0 lg:w-0" : "lg:me-4 lg:w-64",
         )}
       >
-        <DashboardSidebar
-          items={sidebarItems}
-          onNavigate={() => setIsMobileOpen(false)}
-          // TODO: hook up logout (see core/auth/auth-client.ts)
-        />
+        {/* usePathname() inside needs a Suspense boundary on dynamic routes */}
+        <Suspense fallback={<div className="h-full w-64" />}>
+          <DashboardSidebar
+            items={sidebarItems}
+            onNavigate={() => setIsMobileOpen(false)}
+            // TODO: hook up logout (see core/auth/auth-client.ts)
+          />
+        </Suspense>
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-3xl bg-white">
@@ -88,7 +91,9 @@ export function DashboardShell({
           </button>
 
           <div className="min-w-0 flex-1">
-            <DashboardHeader title={title} user={userSummary} />
+            <Suspense fallback={<div className="h-16" />}>
+              <DashboardHeader title={title} user={userSummary} />
+            </Suspense>
           </div>
         </div>
 
