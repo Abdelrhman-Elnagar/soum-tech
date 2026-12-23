@@ -1,7 +1,7 @@
 import { auctionNameOptionsMock, myAuctionsMock, myPropertyFormMock } from "../data/my-auctions.mock";
 
-import type { ExportFormat } from "../../../../../features/protected/dashboard/shared/types/export.typesed/dashboard/shared/types/export.types";
-import type { PaginatedResult } from "../../../../../features/protected/dashboard/shared/types/pagination.typesashboard/shared/types/pagination.types";
+import type { ExportFormat } from "@/features/protected/dashboard/shared/types/export.types";
+import type { PaginatedResult } from "@/features/protected/dashboard/shared/types/pagination.types";
 import type {
   MyAuction,
   MyAuctionsTab,

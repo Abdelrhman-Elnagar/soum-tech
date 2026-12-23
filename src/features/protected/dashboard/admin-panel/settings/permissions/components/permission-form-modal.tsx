@@ -54,9 +54,12 @@ export function PermissionFormModal({
           idPrefix="permission-form"
           nameAr={values.nameAr}
           nameEn={values.nameEn}
-          onChange={(field, value) =>
-            setValues((prev) => ({ ...prev, [field]: value }))
-          }
+          onChange={(field, value) => {
+          setValues((prev: PermissionFormValues) => ({
+            ...prev,
+            [field]: value,
+          }));
+        }}
         />
       </div>
 
