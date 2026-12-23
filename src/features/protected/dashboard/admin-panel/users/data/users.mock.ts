@@ -1,4 +1,4 @@
-import type { User } from "../types/user.types";
+import type { User } from "../types/users.types";
 
 const TOTAL_USERS = 5830; // same count as the Figma "عدد المستخدمين (5830)"
 

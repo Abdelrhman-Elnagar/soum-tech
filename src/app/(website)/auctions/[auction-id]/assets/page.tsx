@@ -4,14 +4,9 @@ import {
   type AuctionDetailsSearchParams,
 } from "@/features/website/auction-details/components/auction-details-page";
 
-type AuctionAssetsRouteProps = {
+export default function Page(props: {
   params: AuctionDetailsParams;
   searchParams: AuctionDetailsSearchParams;
-};
-
-export default function AuctionAssetsRoute({
-  params,
-  searchParams,
-}: AuctionAssetsRouteProps) {
-  return <AuctionDetailsPage params={params} searchParams={searchParams} />;
+}) {
+  return <AuctionDetailsPage {...props} />;
 }
