@@ -9,6 +9,7 @@ import {
   FileText,
   TrendingUp,
   Settings,
+  Building2,
 } from "lucide-react";
 
 import type { SidebarItem } from "../components/dashboard-sidebar";
@@ -51,6 +52,11 @@ export const userSidebarItems: SidebarItem[] = [
         icon: FileText,
       },
     ],
+  },
+  {
+    label: "شركاتي",
+    href: "/user-portal/my-companies",
+    icon: Building2,
   },
   {
     label: "سوماتي الحالية",
